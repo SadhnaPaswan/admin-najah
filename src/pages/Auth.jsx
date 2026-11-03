@@ -21,8 +21,8 @@
 //     try {
 //       setLoading(true);
 //       const url = isLogin
-//         ? "https://najah-1.onrender.com/api/admin/login"
-//         : "https://najah-1.onrender.com/api/admin/register";
+//         ? "https://server.najahacademy.in/api/admin/login"
+//         : "https://server.najahacademy.in/api/admin/register";
 
 //       const res = await axios.post(url, form);
 
@@ -355,7 +355,7 @@ const Auth = () => {
 
     try {
       setLoading(true);
-      const url = "https://najah-1.onrender.com/api/admin/login";
+      const url = "https://server.najahacademy.in/api/admin/login";
       const res = await axios.post(url, form);
 
       if (res.data.data.token) {

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 // API
 // ==========================================================
 
-const API_BASE_URL = "https://najah-1.onrender.com/api";
+const API_BASE_URL = "https://server.najahacademy.in/api";
 
 const NOTIFICATION_API = `${ API_BASE_URL }/notifications`;
 const STUDENTS_API = `${API_BASE_URL}/users/students`;

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 
-const API_BASE = "https://najah-1.onrender.com";
+const API_BASE = "https://server.najahacademy.in";
 
 const POLICY_TABS = [
   { type: "terms-and-conditions", label: "Terms & Conditions" },

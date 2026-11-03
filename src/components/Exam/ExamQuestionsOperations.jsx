@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-const API_BASE = "https://najah-1.onrender.com";
+const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
 
 export default function ExamQuestionsOperations() {

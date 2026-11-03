@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 
-const API_BASE_URL = "https://najah-1.onrender.com/api";
+const API_BASE_URL = "https://server.najahacademy.in/api";
 
 const getInitials = (name) =>
     name

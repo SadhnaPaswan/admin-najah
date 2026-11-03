@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 // Point this at your backend (see maintenance.routes.js)
-const API_URL = "https://najah-1.onrender.com/maintenance";
+const API_URL = "https://server.najahacademy.in/maintenance";
 
 export default function MaintenanceConfig() {
   const [isMaintenance, setIsMaintenance] = useState(false);
