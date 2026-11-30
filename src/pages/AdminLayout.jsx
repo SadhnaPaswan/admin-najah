@@ -16,12 +16,15 @@ import AllAttendance from "../components/Teacher/Attendence";
 import TeacherLeaves from "../components/Teacher/TeacherLeaves";
 import AdminDashboard from "../components/Dashboard/AdminDashboard";
 import MaintenanceConfig from "../components/Mantaince/MaintenanceConfig";
+import RazorpayKeys from "../components/SystemConfig/RazorpayKeys";
+import TwoFactorKeys from "../components/SystemConfig/TwoFactorKeys";
 import CreateNotification from "../components/Notification/Notification";
 import HelpSupport from "../components/Helpsuport/HelpSupport";
 import FaqOperations from "../components/Faq/FaqOperations";
 import PolicyOperations from "../components/PrivacyPolicy/PolicyOperations";
 import ContactInfoOperations from "../components/ContactInfo/ContactInfoOperations";
 import NotificationsOperations from "../components/Pushnotification/pushnotification";
+import AnnouncementOperations from "../components/Announcement/AnnouncementOperations";
 
 // Placeholder components for nested sub-items.
 // Replace these with real imports once you build the actual pages,
@@ -70,7 +73,10 @@ const AdminLayout = () => {
   const navItems = [
     { label: "Dashboard", icon: "📊", color: "#f39c12" },
     { label: "Courses", icon: "📚", color: "#3498db" },
+    { label: "Announcements", icon: "📢", color: "#e74c3c" },
     { label: "Maintenance", icon: "🔧", color: "#3498db" },
+    { label: "Razorpay Keys", icon: "💳", color: "#e67e22" },
+    { label: "2Factor Keys", icon: "📲", color: "#e67e22" },
     { label: "Notifications", icon: "👨‍🏫", color: "#e67e22" },
     { label: "Users", icon: "👥", color: "#2ecc71" },
     { label: "Categories", icon: "📂", color: "#9b59b6" },
@@ -138,8 +144,14 @@ const AdminLayout = () => {
         return <CategoryManager />;
       case "Courses":
         return <CreateCourse />;
+      case "Announcements":
+        return <AnnouncementOperations />;
       case "Maintenance":
         return <MaintenanceConfig />;
+      case "Razorpay Keys":
+        return <RazorpayKeys />;
+      case "2Factor Keys":
+        return <TwoFactorKeys />;
         case "Notifications":
         return <CreateNotification />;
       case "Sections":
@@ -217,6 +229,10 @@ const AdminLayout = () => {
                 <div style={styles.quickCard} onClick={() => setActive("Courses")}>
                   <span style={styles.quickIcon}>➕</span>
                   <p>Add New Course</p>
+                </div>
+                <div style={styles.quickCard} onClick={() => setActive("Announcements")}>
+                  <span style={styles.quickIcon}>📢</span>
+                  <p>Announcements</p>
                 </div>
                 <div style={styles.quickCard} onClick={() => setActive("Users")}>
                   <span style={styles.quickIcon}>👤</span>

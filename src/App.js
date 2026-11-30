@@ -6,6 +6,7 @@ import Users from "./pages/Users";
 import CategoryManager from "./pages/CategoryManager";
 import CreateCourse from "./pages/CreateCourse";
 import SectionManager from "./pages/SectionManager";
+import AnnouncementOperations from "./components/Announcement/AnnouncementOperations";
 
 const isLoggedIn = () => !!localStorage.getItem("token");
 
@@ -45,6 +46,7 @@ function App() {
           <Route path="categories" element={<CategoryManager />} />
           <Route path="create-course" element={<CreateCourse />} />
           <Route path="sections" element={<SectionManager />} />
+          <Route path="announcements" element={<AnnouncementOperations />} />
         </Route>
       </Routes>
     </BrowserRouter>
