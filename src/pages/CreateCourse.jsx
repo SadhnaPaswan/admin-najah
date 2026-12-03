@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
+import { clearAuthAndRedirect } from '../utils/auth';
 
 const BASE_URL = 'https://server.najahacademy.in/api';
 
@@ -7,7 +8,7 @@ const BASE_URL = 'https://server.najahacademy.in/api';
 const getToken = () => {
   const token = localStorage.getItem('token');
   if (!token) {
-    console.warn('⚠️ No token found in localStorage');
+    console.warn('No token found in localStorage');
     return null;
   }
   return token;
@@ -23,35 +24,165 @@ const authHeaders = () => {
 // ==================== AXIOS INSTANCE ====================
 const api = axios.create({
   baseURL: BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
-// Request interceptor - add token
 api.interceptors.request.use(
   (config) => {
     const token = getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (config.data instanceof FormData) {
+      if (typeof config.headers?.delete === 'function') {
+        config.headers.delete('Content-Type');
+      } else if (config.headers) {
+        delete config.headers['Content-Type'];
+      }
+    }
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor - handle 401
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      console.error('🔴 401 Unauthorized - Please login again');
-      localStorage.removeItem('token');
-      window.location.href = '/login';
+      clearAuthAndRedirect();
     }
     return Promise.reject(error);
   }
 );
+
+// ==================== ICONS ====================
+const PlusIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19" />
+    <line x1="5" y1="12" x2="19" y2="12" />
+  </svg>
+);
+
+const SearchIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="11" cy="11" r="8" />
+    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+  </svg>
+);
+
+const EditIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6" />
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    <path d="M10 11v6M14 11v6" />
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18" />
+    <line x1="6" y1="6" x2="18" y2="18" />
+  </svg>
+);
+
+const CheckIcon = ({ size = 14 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ImageIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
+
+const UploadIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="17 8 12 3 7 8" />
+    <line x1="12" y1="3" x2="12" y2="15" />
+  </svg>
+);
+
+const BookIcon = () => (
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+  </svg>
+);
+
+const FileTextIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+    <polyline points="14 2 14 8 20 8" />
+    <line x1="16" y1="13" x2="8" y2="13" />
+    <line x1="16" y1="17" x2="8" y2="17" />
+  </svg>
+);
+
+const SlidersIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="4" y1="21" x2="4" y2="14" />
+    <line x1="4" y1="10" x2="4" y2="3" />
+    <line x1="12" y1="21" x2="12" y2="12" />
+    <line x1="12" y1="8" x2="12" y2="3" />
+    <line x1="20" y1="21" x2="20" y2="16" />
+    <line x1="20" y1="12" x2="20" y2="3" />
+    <line x1="1" y1="14" x2="7" y2="14" />
+    <line x1="9" y1="8" x2="15" y2="8" />
+    <line x1="17" y1="16" x2="23" y2="16" />
+  </svg>
+);
+
+const LayersIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <polygon points="12 2 2 7 12 12 22 7 12 2" />
+    <polyline points="2 17 12 22 22 17" />
+    <polyline points="2 12 12 17 22 12" />
+  </svg>
+);
+
+const HelpCircleIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
+  </svg>
+);
+
+const StepImageIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+    <circle cx="8.5" cy="8.5" r="1.5" />
+    <polyline points="21 15 16 10 5 21" />
+  </svg>
+);
+
+const TABS = [
+  { id: 'basic', label: 'Basic Info', icon: <FileTextIcon /> },
+  { id: 'media', label: 'Media', icon: <StepImageIcon /> },
+  { id: 'details', label: 'Details', icon: <SlidersIcon /> },
+  { id: 'syllabus', label: 'Syllabus', icon: <LayersIcon /> },
+  { id: 'faqs', label: 'FAQs', icon: <HelpCircleIcon /> },
+];
+
+const MEDIA_FIELDS = [
+  { name: 'thumbnail', label: 'Course Thumbnail', accept: 'image/*', hint: 'Recommended 16:9 JPG or PNG' },
+  { name: 'bannerImage', label: 'Banner Image', accept: 'image/*', hint: 'Wide header banner for course page' },
+  { name: 'video', label: 'Intro Video', accept: 'video/*', hint: 'MP4 or WebM preview video' },
+  { name: 'instituteLogo', label: 'Institute Logo', accept: 'image/*', hint: 'Square PNG with transparent background' },
+  { name: 'certificateSampleImage', label: 'Certificate Sample', accept: 'image/*', hint: 'Preview image of course certificate' },
+];
 
 // ==================== MAIN COMPONENT ====================
 const CreateCourse = () => {
@@ -62,10 +193,13 @@ const CreateCourse = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState(null);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [activeTab, setActiveTab] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [submitError, setSubmitError] = useState('');
+  const [toast, setToast] = useState(null);
 
-  // Form state
   const [form, setForm] = useState({
     title: '',
     subtitle: '',
@@ -90,9 +224,54 @@ const CreateCourse = () => {
   const [faqs, setFaqs] = useState([]);
   const [files, setFiles] = useState({});
   const [fileNames, setFileNames] = useState({});
-  const [topicFiles, setTopicFiles] = useState({});
+  const [existingMedia, setExistingMedia] = useState({});
 
-  const highlightInputRef = useRef();
+  const highlightInputRef = useRef(null);
+  const modalBodyRef = useRef(null);
+  const tabRefs = useRef([]);
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message, type = 'success') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, type });
+    toastTimerRef.current = setTimeout(() => setToast(null), type === 'error' ? 7000 : 3500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !isSubmitting) {
+        closeModal();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalOpen, isSubmitting]);
+
+  useEffect(() => {
+    if (modalOpen && tabRefs.current[activeTab]) {
+      tabRefs.current[activeTab].scrollIntoView({
+        behavior: 'smooth',
+        inline: 'center',
+        block: 'nearest',
+      });
+    }
+  }, [activeTab, modalOpen]);
 
   // ==================== FETCH DATA ====================
   useEffect(() => {
@@ -102,7 +281,7 @@ const CreateCourse = () => {
 
   useEffect(() => {
     if (form.category) {
-      const category = categories.find(c => c._id === form.category);
+      const category = categories.find((c) => c._id === form.category);
       if (category && category.children) {
         setSubcategories(category.children);
       } else {
@@ -113,9 +292,6 @@ const CreateCourse = () => {
     }
   }, [form.category, categories]);
 
-  // Unwrap common API response shapes so this keeps working regardless of
-  // whether the backend wraps the list as { tree }, { categories }, { data },
-  // or a bare array.
   const unwrapCategoryList = (payload) => {
     if (Array.isArray(payload)) return payload;
     if (Array.isArray(payload?.tree)) return payload.tree;
@@ -126,10 +302,6 @@ const CreateCourse = () => {
 
   const fetchCategories = async () => {
     try {
-      // /categories/tree returns the NESTED tree (each node has a .children
-      // array) which is what the subcategory dropdown depends on below.
-      // The flat /categories endpoint doesn't include .children, so the
-      // subcategory select never populated when this hit that endpoint.
       const res = await api.get('/categories/tree');
       setCategories(unwrapCategoryList(res.data));
     } catch (error) {
@@ -144,6 +316,7 @@ const CreateCourse = () => {
       setCourses(res.data.data || []);
     } catch (error) {
       console.error('Error fetching courses:', error);
+      showToast('Failed to load courses', 'error');
     } finally {
       setLoading(false);
     }
@@ -152,18 +325,18 @@ const CreateCourse = () => {
   // ==================== FORM HANDLERS ====================
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
   const handleCategoryChange = (e) => {
     const categoryId = e.target.value;
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       category: categoryId,
-      subcategory: ''
+      subcategory: '',
     }));
   };
 
@@ -171,15 +344,12 @@ const CreateCourse = () => {
     const file = e.target.files[0];
     if (!file) return;
     const name = e.target.name;
-    setFiles(prev => ({ ...prev, [name]: file }));
-    setFileNames(prev => ({ ...prev, [name]: file.name }));
+    setFiles((prev) => ({ ...prev, [name]: file }));
+    setFileNames((prev) => ({ ...prev, [name]: file.name }));
   };
 
   const handleTopicFileChange = (stepIndex, topicIndex, file) => {
     if (!file) return;
-    const key = `${stepIndex}-${topicIndex}`;
-    setTopicFiles(prev => ({ ...prev, [key]: file }));
-
     const updatedSteps = [...steps];
     updatedSteps[stepIndex].topics[topicIndex].videoFile = file;
     setSteps(updatedSteps);
@@ -188,23 +358,26 @@ const CreateCourse = () => {
   // ==================== HIGHLIGHTS ====================
   const addHighlight = () => {
     if (!newHighlight.trim()) return;
-    setHighlights(prev => [...prev, newHighlight.trim()]);
+    setHighlights((prev) => [...prev, newHighlight.trim()]);
     setNewHighlight('');
     highlightInputRef.current?.focus();
   };
 
   const removeHighlight = (index) => {
-    setHighlights(prev => prev.filter((_, i) => i !== index));
+    setHighlights((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // ==================== STEPS/MODULES ====================
+  // ==================== STEPS / MODULES ====================
   const addStep = () => {
-    setSteps(prev => [...prev, {
-      title: '',
-      duration: '',
-      isSpecialization: false,
-      topics: []
-    }]);
+    setSteps((prev) => [
+      ...prev,
+      {
+        title: '',
+        duration: '',
+        isSpecialization: false,
+        topics: [],
+      },
+    ]);
   };
 
   const updateStep = (index, field, value) => {
@@ -215,7 +388,7 @@ const CreateCourse = () => {
 
   const removeStep = (index) => {
     if (!window.confirm('Remove this module?')) return;
-    setSteps(prev => prev.filter((_, i) => i !== index));
+    setSteps((prev) => prev.filter((_, i) => i !== index));
   };
 
   // ==================== TOPICS ====================
@@ -231,7 +404,7 @@ const CreateCourse = () => {
       videoFile: null,
       video: '',
       meetLink: '',
-      meetingId: ''
+      meetingId: '',
     });
     setSteps(updated);
   };
@@ -251,7 +424,7 @@ const CreateCourse = () => {
 
   // ==================== FAQS ====================
   const addFaq = () => {
-    setFaqs(prev => [...prev, { question: '', answer: '' }]);
+    setFaqs((prev) => [...prev, { question: '', answer: '' }]);
   };
 
   const updateFaq = (index, field, value) => {
@@ -261,93 +434,195 @@ const CreateCourse = () => {
   };
 
   const removeFaq = (index) => {
-    setFaqs(prev => prev.filter((_, i) => i !== index));
+    setFaqs((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // ==================== NAVIGATION ====================
-  const nextTab = () => {
-    if (activeTab < tabs.length - 1) {
-      setActiveTab(activeTab + 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+  // ==================== STEP COMPLETION & NAVIGATION ====================
+  const isStepCompleted = (stepIndex) => {
+    switch (stepIndex) {
+      case 0:
+        return Boolean(form.title.trim() && form.category);
+      case 1:
+        return Boolean(
+          form.instituteName.trim() ||
+            MEDIA_FIELDS.some(({ name }) => Boolean(files[name] || existingMedia[name]))
+        );
+      case 2:
+        return Boolean(
+          form.emi.trim() ||
+            form.admissionDeadline ||
+            form.rating !== '' ||
+            form.totalStudents !== '' ||
+            form.totalRatings !== '' ||
+            form.isPublished
+        );
+      case 3:
+        return steps.length > 0 && steps.every((step) => Boolean(step.title?.trim()));
+      case 4:
+        return (
+          faqs.length > 0 &&
+          faqs.every((faq) => Boolean(faq.question?.trim() && faq.answer?.trim()))
+        );
+      default:
+        return false;
     }
+  };
+
+  const goToTab = (index) => {
+    setActiveTab(index);
+    modalBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const nextTab = () => {
+    if (activeTab === 0) {
+      if (!form.title.trim()) {
+        showToast('Please enter Course Title before continuing', 'error');
+        return;
+      }
+      if (!form.category) {
+        showToast('Please select a Category before continuing', 'error');
+        return;
+      }
+    }
+    if (activeTab < TABS.length - 1) goToTab(activeTab + 1);
   };
 
   const prevTab = () => {
-    if (activeTab > 0) {
-      setActiveTab(activeTab - 1);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (activeTab > 0) goToTab(activeTab - 1);
+  };
+
+  const extractErrorMessage = (error, fallback = 'Failed to save course') => {
+    const status = error.response?.status;
+    if (status === 413) {
+      return 'Uploaded file is too large for the server (413). Please compress or choose a smaller file.';
     }
+    const data = error.response?.data;
+    let detail = '';
+    if (typeof data === 'string' && data.trim() && !data.trim().startsWith('<')) {
+      detail = data.trim();
+    } else if (data?.message) {
+      detail = data.message;
+    } else if (data?.error) {
+      detail = typeof data.error === 'string' ? data.error : JSON.stringify(data.error);
+    } else if (Array.isArray(data?.errors) && data.errors.length > 0) {
+      detail = data.errors.map((err) => err?.msg || err?.message || String(err)).join(', ');
+    } else if (error.message) {
+      detail = error.message;
+    }
+
+    if (status && detail) return `(${status}) ${detail}`;
+    return detail || fallback;
   };
 
   // ==================== SUBMIT ====================
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.title) {
-      alert('Title is required');
-      setActiveTab(0);
+    if (e.nativeEvent?.submitter?.type !== 'submit' && activeTab < TABS.length - 1) {
+      nextTab();
+      return;
+    }
+
+    setSubmitError('');
+
+    if (!form.title.trim()) {
+      const msg = 'Course title is required';
+      setSubmitError(msg);
+      showToast(msg, 'error');
+      goToTab(0);
       return;
     }
     if (!form.category) {
-      alert('Category is required');
-      setActiveTab(0);
+      const msg = 'Category is required';
+      setSubmitError(msg);
+      showToast(msg, 'error');
+      goToTab(0);
       return;
     }
 
     setIsSubmitting(true);
+    setUploadProgress(0);
     const formData = new FormData();
 
-    Object.keys(form).forEach(key => {
+    Object.keys(form).forEach((key) => {
       if (form[key] !== '' && form[key] !== undefined && form[key] !== null) {
         if (key === 'isPublished') {
           formData.append(key, form[key] ? 'true' : 'false');
         } else {
-          formData.append(key, form[key]);
+          formData.append(key, typeof form[key] === 'string' ? form[key].trim() : form[key]);
         }
       }
     });
 
-    formData.append('highlights', JSON.stringify(highlights));
-    formData.append('faqs', JSON.stringify(faqs));
+    const cleanedHighlights = highlights.map((h) => h.trim()).filter(Boolean);
+    const cleanedFaqs = faqs
+      .filter((faq) => faq.question?.trim() || faq.answer?.trim())
+      .map((faq) => ({
+        question: (faq.question || '').trim(),
+        answer: (faq.answer || '').trim(),
+      }));
 
-    const processedSteps = steps.map(step => ({
-      title: step.title,
-      duration: step.duration || '',
-      isSpecialization: step.isSpecialization || false,
-      topics: step.topics.map(topic => ({
-        title: topic.title,
-        description: topic.description || '',
-        isPreview: topic.isPreview || false,
-        isLive: topic.isLive || false,
-        meetDateTime: topic.meetDateTime || '',
-        meetDuration: topic.meetDuration || '60',
-        video: topic.video || '',
-        meetLink: topic.meetLink || '',
-        meetingId: topic.meetingId || ''
-      }))
-    }));
+    formData.append('highlights', JSON.stringify(cleanedHighlights));
+    formData.append('faqs', JSON.stringify(cleanedFaqs));
+
+    const topicFilesToUpload = [];
+    const processedSteps = steps
+      .filter((step) => step.title?.trim() || (step.topics && step.topics.length > 0))
+      .map((step) => {
+        const cleanedTopics = (step.topics || [])
+          .filter(
+            (topic) =>
+              topic.title?.trim() ||
+              topic.description?.trim() ||
+              topic.videoFile ||
+              topic.video
+          )
+          .map((topic) => {
+            if (topic.videoFile) {
+              topicFilesToUpload.push(topic.videoFile);
+            }
+            return {
+              title: (topic.title || '').trim(),
+              description: topic.description || '',
+              isPreview: Boolean(topic.isPreview),
+              isLive: Boolean(topic.isLive),
+              meetDateTime: topic.meetDateTime || '',
+              meetDuration: topic.meetDuration || '60',
+              video: topic.video || '',
+              meetLink: topic.meetLink || '',
+              meetingId: topic.meetingId || '',
+            };
+          });
+
+        return {
+          title: (step.title || '').trim(),
+          duration: step.duration || '',
+          isSpecialization: Boolean(step.isSpecialization),
+          topics: cleanedTopics,
+        };
+      });
+
     formData.append('steps', JSON.stringify(processedSteps));
 
-    Object.keys(files).forEach(key => {
+    Object.keys(files).forEach((key) => {
       if (files[key]) {
         formData.append(key, files[key]);
       }
     });
 
-    steps.forEach((step, stepIndex) => {
-      step.topics.forEach((topic, topicIndex) => {
-        if (topic.videoFile) {
-          formData.append('topicVideos', topic.videoFile);
-        }
-      });
+    topicFilesToUpload.forEach((videoFile) => {
+      formData.append('topicVideos', videoFile);
     });
 
     try {
       const config = {
-        headers: {
-          ...authHeaders(),
-          'Content-Type': 'multipart/form-data'
-        }
+        headers: authHeaders(),
+        onUploadProgress: (progressEvent) => {
+          if (progressEvent.total) {
+            const pct = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+            setUploadProgress(pct);
+          }
+        },
       };
 
       let response;
@@ -357,22 +632,30 @@ const CreateCourse = () => {
         response = await api.post('/admin/course', formData, config);
       }
 
-      if (response.data.success) {
-        closeModal();
-        fetchCourses();
-        alert(editId ? '✅ Course updated successfully!' : '✅ Course created successfully!');
+      if (response.data?.success === false) {
+        const msg = response.data?.message || 'Failed to save course';
+        setSubmitError(msg);
+        showToast(msg, 'error');
+        return;
       }
+
+      const wasEdit = Boolean(editId);
+      closeModal();
+      fetchCourses();
+      showToast(wasEdit ? 'Course updated successfully' : 'Course created successfully');
     } catch (error) {
-      console.error('Error saving course:', error);
+      console.error('Error saving course:', error.response?.status, error.response?.data || error);
       if (error.response?.status === 401) {
-        alert('❌ Please login again as admin');
-        localStorage.removeItem('token');
-        window.location.href = '/login';
+        clearAuthAndRedirect();
       } else {
-        alert(error.response?.data?.message || '❌ Failed to save course');
+        const msg = extractErrorMessage(error, 'Failed to save course');
+        setSubmitError(msg);
+        showToast(msg, 'error');
+        modalBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } finally {
       setIsSubmitting(false);
+      setUploadProgress(null);
     }
   };
 
@@ -389,8 +672,8 @@ const CreateCourse = () => {
       subtitle: course.subtitle || '',
       description: course.description || '',
       about: course.about || '',
-      category: course.category?._id || '',
-      subcategory: course.subcategory?._id || '',
+      category: course.category?._id || course.category || '',
+      subcategory: course.subcategory?._id || course.subcategory || '',
       level: course.level || '',
       instituteName: course.instituteName || '',
       duration: course.duration || '',
@@ -402,11 +685,18 @@ const CreateCourse = () => {
       isPublished: course.isPublished || false,
     });
     setHighlights(course.highlights || []);
-    setSteps(course.steps || []);
+    setSteps((course.steps || []).map((s) => ({ ...s, topics: s.topics || [] })));
     setFaqs(course.faqs || []);
     setFiles({});
     setFileNames({});
-    setTopicFiles({});
+    setSubmitError('');
+    setExistingMedia({
+      thumbnail: course.thumbnail?.url || '',
+      bannerImage: course.bannerImage?.url || '',
+      video: course.video?.url || '',
+      instituteLogo: course.instituteLogo?.url || '',
+      certificateSampleImage: course.certificateSampleImage?.url || '',
+    });
     setModalOpen(true);
     setActiveTab(0);
   };
@@ -430,11 +720,13 @@ const CreateCourse = () => {
       isPublished: false,
     });
     setHighlights([]);
+    setNewHighlight('');
     setSteps([]);
     setFaqs([]);
     setFiles({});
     setFileNames({});
-    setTopicFiles({});
+    setExistingMedia({});
+    setSubmitError('');
     setEditId(null);
     setActiveTab(0);
   };
@@ -447,681 +739,2247 @@ const CreateCourse = () => {
 
   // ==================== DELETE ====================
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this course? This action cannot be undone!')) return;
+    if (!window.confirm('Delete this course? This action cannot be undone.')) return;
     try {
       await api.delete(`/admin/course/${id}`, { headers: authHeaders() });
       fetchCourses();
-      alert('✅ Course deleted successfully');
+      showToast('Course deleted successfully');
     } catch (error) {
       console.error('Delete error:', error);
       if (error.response?.status === 401) {
-        alert('❌ Please login again as admin');
-        localStorage.removeItem('token');
-        window.location.href = '/login';
+        clearAuthAndRedirect();
       } else {
-        alert('❌ Failed to delete course');
+        showToast('Failed to delete course', 'error');
       }
     }
   };
 
-  // ==================== HELPERS ====================
-  const filteredCourses = courses.filter(course => {
-    const searchMatch = course.title?.toLowerCase().includes(search.toLowerCase()) ||
-      course.category?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      course.subtitle?.toLowerCase().includes(search.toLowerCase());
-    return searchMatch;
+  // ==================== FILTERING ====================
+  const filteredCourses = courses.filter((course) => {
+    const matchesStatus =
+      statusFilter === 'all' ||
+      (statusFilter === 'published' && course.isPublished) ||
+      (statusFilter === 'draft' && !course.isPublished);
+
+    if (!matchesStatus) return false;
+
+    const query = search.trim().toLowerCase();
+    if (!query) return true;
+
+    return (
+      course.title?.toLowerCase().includes(query) ||
+      course.category?.name?.toLowerCase().includes(query) ||
+      course.subtitle?.toLowerCase().includes(query)
+    );
   });
 
-  const getCategoryDisplay = (category, level = 0) => {
-    if (!category) return '';
-    const indent = '  '.repeat(level);
-    const icon = level === 0 ? '📁' : '📂';
-    return `${indent}${icon} ${category.name}`;
-  };
-
-  const tabs = ['📝 Basic Info', '🖼️ Media', '📊 Details', '📚 Syllabus', '❓ FAQs'];
+  const publishedCount = courses.filter((c) => c.isPublished).length;
+  const draftCount = courses.length - publishedCount;
 
   // ==================== RENDER ====================
   return (
-    <div style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <div>
-          <h1 style={styles.title}>📚 Course Manager</h1>
-          <p style={styles.subtitle}>Manage courses with categories, subcategories & videos</p>
+    <div className="cm-page">
+      <style>{`
+        .cm-page {
+          width: 100%;
+          max-width: 1120px;
+          min-width: 0;
+          margin: 0 auto;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+          color: #111827;
+        }
+        .cm-page *, .cm-modal * {
+          box-sizing: border-box;
+        }
+
+        .cm-toast {
+          position: fixed;
+          bottom: 24px;
+          right: 24px;
+          max-width: calc(100vw - 32px);
+          z-index: 1200;
+          padding: 12px 18px;
+          border-radius: 8px;
+          font-size: 13px;
+          font-weight: 500;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+          animation: cmSlideUp 0.2s ease-out;
+        }
+        .cm-toast-success {
+          background: #111827;
+          color: #ffffff;
+        }
+        .cm-toast-error {
+          background: #dc2626;
+          color: #ffffff;
+        }
+        .cm-error-banner {
+          padding: 11px 14px;
+          border-radius: 8px;
+          background: #fef2f2;
+          border: 1px solid #fecaca;
+          color: #b91c1c;
+          font-size: 13px;
+          font-weight: 500;
+          line-height: 1.4;
+        }
+        @keyframes cmSlideUp {
+          from { transform: translateY(12px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+
+        .cm-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+          padding-bottom: 18px;
+          margin-bottom: 20px;
+          border-bottom: 1px solid #e5e7eb;
+        }
+        .cm-header-text {
+          min-width: 0;
+          flex: 1 1 240px;
+        }
+        .cm-title {
+          font-size: 22px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0;
+          letter-spacing: -0.01em;
+        }
+        .cm-subtitle {
+          font-size: 13px;
+          color: #6b7280;
+          margin: 4px 0 0;
+        }
+
+        .cm-btn {
+          min-height: 38px;
+          padding: 0 16px;
+          border-radius: 8px;
+          font-size: 13.5px;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+          border: 1px solid transparent;
+          white-space: nowrap;
+          touch-action: manipulation;
+        }
+        .cm-btn:active:not(:disabled) {
+          transform: scale(0.99);
+        }
+        .cm-btn:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+        .cm-btn-primary {
+          background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+          color: #ffffff;
+          box-shadow: 0 2px 8px rgba(243, 156, 18, 0.25);
+        }
+        .cm-btn-primary:hover:not(:disabled) {
+          background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+        }
+        .cm-btn-secondary {
+          background: #ffffff;
+          color: #374151;
+          border-color: #d1d5db;
+        }
+        .cm-btn-secondary:hover:not(:disabled) {
+          background: #f9fafb;
+          border-color: #9ca3af;
+        }
+        .cm-btn-ghost {
+          background: transparent;
+          color: #4b5563;
+        }
+        .cm-btn-ghost:hover:not(:disabled) {
+          background: #f3f4f6;
+          color: #111827;
+        }
+        .cm-btn-danger-outline {
+          background: #ffffff;
+          color: #6b7280;
+          border-color: #e5e7eb;
+        }
+        .cm-btn-danger-outline:hover:not(:disabled) {
+          background: #fef2f2;
+          color: #dc2626;
+          border-color: #fecaca;
+        }
+        .cm-btn-sm {
+          min-height: 34px;
+          padding: 0 12px;
+          font-size: 12.5px;
+          border-radius: 6px;
+        }
+
+        .cm-stats {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 14px;
+          margin-bottom: 20px;
+        }
+        .cm-stat-card {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          padding: 16px 18px;
+          min-width: 0;
+        }
+        .cm-stat-label {
+          font-size: 12px;
+          font-weight: 500;
+          color: #6b7280;
+          display: block;
+          margin-bottom: 6px;
+        }
+        .cm-stat-value {
+          font-size: 24px;
+          font-weight: 600;
+          color: #111827;
+          font-variant-numeric: tabular-nums;
+          line-height: 1.2;
+        }
+
+        .cm-toolbar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+          margin-bottom: 16px;
+        }
+        .cm-search-wrap {
+          position: relative;
+          flex: 1 1 260px;
+          min-width: 0;
+          max-width: 440px;
+        }
+        .cm-search-icon {
+          position: absolute;
+          left: 12px;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #9ca3af;
+          pointer-events: none;
+          display: flex;
+        }
+        .cm-search-input {
+          width: 100%;
+          height: 40px;
+          padding: 0 12px 0 36px;
+          border: 1px solid #d1d5db;
+          border-radius: 8px;
+          font-size: 14px;
+          color: #111827;
+          background: #ffffff;
+          outline: none;
+          transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .cm-search-input:focus {
+          border-color: #f39c12;
+          box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.16);
+        }
+
+        .cm-filter-group {
+          display: inline-flex;
+          background: #f3f4f6;
+          padding: 3px;
+          border-radius: 8px;
+          border: 1px solid #e5e7eb;
+          max-width: 100%;
+        }
+        .cm-filter-btn {
+          min-height: 32px;
+          padding: 0 12px;
+          border: none;
+          background: transparent;
+          border-radius: 6px;
+          font-size: 12.5px;
+          font-weight: 500;
+          color: #6b7280;
+          cursor: pointer;
+          transition: all 0.15s;
+          white-space: nowrap;
+          touch-action: manipulation;
+        }
+        .cm-filter-btn.active {
+          background: #ffffff;
+          color: #111827;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+        }
+
+        .cm-list {
+          background: #ffffff;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          overflow: hidden;
+        }
+        .cm-table-wrap {
+          width: 100%;
+          overflow-x: auto;
+        }
+        .cm-table {
+          width: 100%;
+          border-collapse: collapse;
+          text-align: left;
+        }
+        .cm-table th {
+          padding: 11px 16px;
+          font-size: 11.5px;
+          font-weight: 600;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #6b7280;
+          background: #f9fafb;
+          border-bottom: 1px solid #e5e7eb;
+          white-space: nowrap;
+        }
+        .cm-table th.cm-th-right {
+          text-align: right;
+        }
+        .cm-table td {
+          padding: 14px 16px;
+          border-bottom: 1px solid #f3f4f6;
+          vertical-align: middle;
+          font-size: 13px;
+          color: #374151;
+        }
+        .cm-table tbody tr:last-child td {
+          border-bottom: none;
+        }
+        .cm-table tbody tr:hover {
+          background: #f9fafb;
+        }
+        .cm-cell-course {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 240px;
+          max-width: 380px;
+        }
+        .cm-course-text {
+          min-width: 0;
+          flex: 1;
+        }
+        .cm-mobile-list {
+          display: none;
+        }
+        .cm-course-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          padding: 16px 20px;
+          border-bottom: 1px solid #f3f4f6;
+          transition: background-color 0.12s;
+        }
+        .cm-course-row:last-child {
+          border-bottom: none;
+        }
+        .cm-course-row:hover {
+          background: #f9fafb;
+        }
+        .cm-course-main {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          flex: 1;
+          min-width: 0;
+        }
+        .cm-thumb {
+          width: 64px;
+          height: 44px;
+          border-radius: 6px;
+          border: 1px solid #e5e7eb;
+          background: #f3f4f6;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          flex-shrink: 0;
+          color: #9ca3af;
+        }
+        .cm-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .cm-course-info {
+          min-width: 0;
+          flex: 1;
+        }
+        .cm-course-title {
+          font-size: 14px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0;
+          word-break: break-word;
+          line-height: 1.35;
+        }
+        .cm-course-sub {
+          font-size: 12.5px;
+          color: #6b7280;
+          margin: 2px 0 0;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .cm-curriculum-main {
+          font-size: 13px;
+          color: #111827;
+          font-weight: 500;
+          white-space: nowrap;
+        }
+        .cm-curriculum-sub {
+          font-size: 12px;
+          color: #6b7280;
+          margin-top: 2px;
+        }
+        .cm-meta-row {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 6px 12px;
+          font-size: 12px;
+          color: #6b7280;
+          margin-top: 6px;
+        }
+        .cm-status-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          height: 24px;
+          padding: 0 10px;
+          border-radius: 999px;
+          font-size: 12px;
+          font-weight: 500;
+          white-space: nowrap;
+        }
+        .cm-status-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: currentColor;
+        }
+        .cm-badge-published {
+          background: #ecfdf3;
+          color: #15803d;
+        }
+        .cm-badge-draft {
+          background: #f3f4f6;
+          color: #4b5563;
+        }
+        .cm-level-pill {
+          display: inline-flex;
+          align-items: center;
+          height: 24px;
+          padding: 0 9px;
+          border-radius: 6px;
+          font-size: 12px;
+          font-weight: 500;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+          color: #334155;
+          white-space: nowrap;
+        }
+        .cm-row-actions {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+          gap: 8px;
+          flex-shrink: 0;
+        }
+
+        .cm-empty {
+          padding: 56px 24px;
+          text-align: center;
+          color: #6b7280;
+        }
+        .cm-empty-icon {
+          width: 52px;
+          height: 52px;
+          margin: 0 auto 12px;
+          border-radius: 12px;
+          background: #f3f4f6;
+          color: #6b7280;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .cm-empty h3 {
+          font-size: 15px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0 0 4px;
+        }
+        .cm-empty p {
+          font-size: 13px;
+          color: #6b7280;
+          margin: 0;
+        }
+
+        /* ==================== MODAL ==================== */
+        .cm-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(17, 24, 39, 0.54);
+          backdrop-filter: blur(2px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          z-index: 1050;
+        }
+        .cm-modal {
+          background: #ffffff;
+          width: 100%;
+          max-width: 840px;
+          max-height: min(90vh, 880px);
+          border-radius: 12px;
+          border: 1px solid #e5e7eb;
+          box-shadow: 0 24px 48px -12px rgba(17, 24, 39, 0.22);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        .cm-modal-header {
+          padding: 16px 24px;
+          border-bottom: 1px solid #e5e7eb;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-shrink: 0;
+          background: #ffffff;
+        }
+        .cm-modal-title {
+          font-size: 17px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0;
+        }
+        .cm-modal-step {
+          font-size: 12.5px;
+          color: #6b7280;
+          margin: 2px 0 0;
+        }
+        .cm-close-btn {
+          width: 36px;
+          height: 36px;
+          border-radius: 8px;
+          border: 1px solid transparent;
+          background: transparent;
+          color: #6b7280;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          flex-shrink: 0;
+          transition: background-color 0.15s, color 0.15s;
+          touch-action: manipulation;
+        }
+        .cm-close-btn:hover:not(:disabled) {
+          background: #f3f4f6;
+          color: #111827;
+        }
+
+        .cm-stepper {
+          display: flex;
+          align-items: flex-start;
+          padding: 18px 24px 16px;
+          background: #fafbfc;
+          border-bottom: 1px solid #e8ecf1;
+          overflow-x: auto;
+          overflow-y: hidden;
+          flex-shrink: 0;
+          scrollbar-width: none;
+          -webkit-overflow-scrolling: touch;
+        }
+        .cm-stepper::-webkit-scrollbar {
+          display: none;
+        }
+        .cm-step {
+          flex: 1 1 0;
+          min-width: 136px;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          text-align: left;
+          background: transparent;
+          border: none;
+          padding: 0;
+          cursor: pointer;
+          touch-action: manipulation;
+        }
+        .cm-step-last {
+          flex: 0 0 auto;
+          min-width: 108px;
+        }
+        .cm-step-top {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          margin-bottom: 10px;
+        }
+        .cm-step-circle {
+          width: 36px;
+          height: 36px;
+          border-radius: 999px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+          transition: all 0.2s ease;
+        }
+        .cm-step-circle-inner {
+          width: 100%;
+          height: 100%;
+          border-radius: 999px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .cm-step-completed .cm-step-circle {
+          background: #2ecc71;
+          color: #ffffff;
+        }
+        .cm-step-active .cm-step-circle {
+          padding: 3px;
+          border: 2px solid #f39c12;
+          background: #ffffff;
+        }
+        .cm-step-active .cm-step-circle-inner {
+          background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+          color: #ffffff;
+        }
+        .cm-step-pending .cm-step-circle {
+          border: 2px solid #d1d5db;
+          background: #ffffff;
+          color: #9ca3af;
+        }
+        .cm-step:hover .cm-step-pending .cm-step-circle,
+        .cm-step-pending:hover .cm-step-circle {
+          border-color: #9ca3af;
+          color: #6b7280;
+        }
+        .cm-step-line {
+          flex: 1;
+          height: 2.5px;
+          margin: 0 10px;
+          border-radius: 999px;
+          background: #e5e7eb;
+          transition: background 0.2s ease;
+        }
+        .cm-step-completed .cm-step-line {
+          background: #2ecc71;
+        }
+        .cm-step-active .cm-step-line {
+          background: linear-gradient(to right, #f39c12 50%, #e5e7eb 50%);
+        }
+        .cm-step-kicker {
+          font-size: 10.5px;
+          font-weight: 600;
+          letter-spacing: 0.06em;
+          color: #95a5a6;
+          text-transform: uppercase;
+          line-height: 1.2;
+        }
+        .cm-step-title {
+          font-size: 13.5px;
+          font-weight: 600;
+          color: #2c3e50;
+          margin: 3px 0 8px;
+          white-space: nowrap;
+        }
+        .cm-step-pending .cm-step-title {
+          color: #4b5563;
+        }
+        .cm-step-status {
+          display: inline-flex;
+          align-items: center;
+          height: 22px;
+          padding: 0 10px;
+          border-radius: 999px;
+          font-size: 11px;
+          font-weight: 600;
+          white-space: nowrap;
+          line-height: 1;
+        }
+        .cm-step-completed .cm-step-status {
+          background: #eafaf1;
+          color: #16a34a;
+        }
+        .cm-step-active .cm-step-status {
+          background: #fef9e7;
+          color: #e67e22;
+          border: 1px solid #fdebd0;
+        }
+        .cm-step-pending .cm-step-status {
+          background: #ffffff;
+          color: #9ca3af;
+          border: 1px solid #d1d5db;
+        }
+
+        .cm-modal-form {
+          display: flex;
+          flex-direction: column;
+          flex: 1;
+          min-height: 0;
+        }
+        .cm-modal-body {
+          flex: 1;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 22px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .cm-grid-2 {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 16px;
+        }
+        .cm-field {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          min-width: 0;
+        }
+        .cm-label {
+          font-size: 13px;
+          font-weight: 500;
+          color: #374151;
+        }
+        .cm-req {
+          color: #dc2626;
+          margin-left: 2px;
+        }
+        .cm-input, .cm-select, .cm-textarea {
+          width: 100%;
+          min-width: 0;
+          border: 1px solid #d1d5db;
+          border-radius: 8px;
+          font-size: 14px;
+          color: #111827;
+          background: #ffffff;
+          outline: none;
+          font-family: inherit;
+          transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .cm-input, .cm-select {
+          height: 40px;
+          padding: 0 12px;
+        }
+        .cm-select:disabled {
+          background: #f3f4f6;
+          color: #9ca3af;
+          cursor: not-allowed;
+        }
+        .cm-textarea {
+          padding: 10px 12px;
+          resize: vertical;
+          min-height: 84px;
+          line-height: 1.5;
+        }
+        .cm-input:focus, .cm-select:focus, .cm-textarea:focus {
+          border-color: #f39c12;
+          box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.16);
+        }
+        .cm-hint {
+          font-size: 12px;
+          color: #6b7280;
+        }
+
+        .cm-inline-row {
+          display: flex;
+          gap: 8px;
+          align-items: center;
+          min-width: 0;
+        }
+        .cm-highlight-add-btn {
+          min-width: 76px;
+          flex-shrink: 0;
+          height: 40px;
+        }
+        .cm-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 4px;
+        }
+        .cm-chip {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 10px;
+          background: #f3f4f6;
+          border: 1px solid #e5e7eb;
+          color: #1f2937;
+          border-radius: 6px;
+          font-size: 12.5px;
+          max-width: 100%;
+          word-break: break-word;
+        }
+        .cm-chip-remove {
+          border: none;
+          background: none;
+          color: #6b7280;
+          cursor: pointer;
+          padding: 2px;
+          display: inline-flex;
+          align-items: center;
+          flex-shrink: 0;
+        }
+        .cm-chip-remove:hover {
+          color: #111827;
+        }
+
+        .cm-upload-card {
+          border: 1px dashed #d1d5db;
+          border-radius: 10px;
+          padding: 14px 16px;
+          background: #f9fafb;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-width: 0;
+          transition: border-color 0.15s, background-color 0.15s;
+        }
+        .cm-upload-card:hover {
+          border-color: #9ca3af;
+          background: #f3f4f6;
+        }
+        .cm-upload-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .cm-upload-trigger {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          min-height: 34px;
+          padding: 0 12px;
+          border-radius: 6px;
+          border: 1px solid #d1d5db;
+          background: #ffffff;
+          color: #374151;
+          font-size: 12.5px;
+          font-weight: 500;
+          cursor: pointer;
+          white-space: nowrap;
+          flex-shrink: 0;
+          touch-action: manipulation;
+        }
+        .cm-upload-trigger:hover {
+          background: #f9fafb;
+        }
+        .cm-upload-trigger input {
+          display: none;
+        }
+        .cm-file-selected {
+          font-size: 12px;
+          color: #15803d;
+          font-weight: 500;
+          word-break: break-all;
+        }
+
+        .cm-publish-box {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 14px 16px;
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          background: #f9fafb;
+          cursor: pointer;
+        }
+        .cm-publish-title {
+          font-size: 13.5px;
+          font-weight: 500;
+          color: #111827;
+        }
+        .cm-publish-desc {
+          font-size: 12px;
+          color: #6b7280;
+          margin-top: 2px;
+        }
+
+        .cm-section-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          flex-wrap: wrap;
+        }
+        .cm-section-title {
+          font-size: 14px;
+          font-weight: 600;
+          color: #111827;
+          margin: 0;
+        }
+        .cm-empty-box {
+          border: 1px dashed #d1d5db;
+          border-radius: 10px;
+          padding: 28px 16px;
+          text-align: center;
+          font-size: 13px;
+          color: #6b7280;
+          background: #f9fafb;
+        }
+
+        .cm-module-card {
+          border: 1px solid #e5e7eb;
+          border-radius: 10px;
+          background: #ffffff;
+          overflow: hidden;
+        }
+        .cm-module-head {
+          padding: 12px 14px;
+          background: #f9fafb;
+          border-bottom: 1px solid #e5e7eb;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .cm-module-inputs {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex: 1 1 260px;
+          flex-wrap: wrap;
+          min-width: 0;
+        }
+        .cm-module-index {
+          font-size: 12px;
+          font-weight: 600;
+          color: #374151;
+          background: #e5e7eb;
+          padding: 4px 8px;
+          border-radius: 6px;
+          white-space: nowrap;
+        }
+        .cm-module-title-input {
+          flex: 1 1 160px;
+          min-width: 0;
+        }
+        .cm-module-duration-input {
+          width: 110px;
+        }
+        .cm-module-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-shrink: 0;
+        }
+        .cm-input-sm {
+          height: 36px;
+          padding: 0 10px;
+          border: 1px solid #d1d5db;
+          border-radius: 6px;
+          font-size: 13px;
+          color: #111827;
+          background: #ffffff;
+          outline: none;
+          min-width: 0;
+        }
+        .cm-input-sm:focus {
+          border-color: #f39c12;
+        }
+        .cm-check-label {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12.5px;
+          color: #374151;
+          cursor: pointer;
+          user-select: none;
+          white-space: nowrap;
+        }
+        .cm-topics-wrap {
+          padding: 12px 14px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+        .cm-topic-card {
+          border: 1px solid #e5e7eb;
+          border-left: 3px solid #f39c12;
+          border-radius: 8px;
+          padding: 12px;
+          background: #ffffff;
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          min-width: 0;
+        }
+        .cm-topic-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .cm-topic-title-input {
+          flex: 1 1 180px;
+          min-width: 0;
+        }
+        .cm-topic-controls {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .cm-meet-row {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+          padding: 8px 10px;
+          background: #f9fafb;
+          border-radius: 6px;
+          border: 1px solid #e5e7eb;
+        }
+        .cm-meet-link {
+          font-size: 12px;
+          color: #166534;
+          background: #dcfce7;
+          padding: 4px 10px;
+          border-radius: 6px;
+          text-decoration: none;
+          font-weight: 500;
+        }
+        .cm-meet-pending {
+          font-size: 12px;
+          color: #92400e;
+        }
+        .cm-topic-video-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .cm-faq-card {
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+          padding: 12px;
+          background: #f9fafb;
+          display: flex;
+          align-items: flex-start;
+          gap: 10px;
+        }
+        .cm-faq-fields {
+          flex: 1;
+          min-width: 0;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+
+        .cm-modal-footer {
+          padding: 14px 24px;
+          border-top: 1px solid #e5e7eb;
+          background: #f9fafb;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          flex-shrink: 0;
+        }
+        .cm-footer-right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        /* Tablet */
+        @media (max-width: 900px) {
+          .cm-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+
+        @media (max-width: 768px) {
+          .cm-table-wrap {
+            display: none;
+          }
+          .cm-mobile-list {
+            display: block;
+          }
+        }
+
+        /* Mobile */
+        @media (max-width: 640px) {
+          .cm-toast {
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            text-align: center;
+          }
+          .cm-header-cta {
+            width: 100%;
+            min-height: 42px;
+          }
+          .cm-stats {
+            gap: 10px;
+          }
+          .cm-stat-card {
+            padding: 12px 14px;
+          }
+          .cm-stat-value {
+            font-size: 20px;
+          }
+          .cm-search-wrap {
+            flex: 1 1 100%;
+            max-width: none;
+          }
+          .cm-filter-group {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+          .cm-filter-btn {
+            padding: 0 6px;
+            text-align: center;
+          }
+          .cm-course-row {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 14px 16px;
+            gap: 12px;
+          }
+          .cm-row-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+          }
+          .cm-row-actions .cm-btn {
+            width: 100%;
+            min-height: 38px;
+          }
+
+          /* Full-screen mobile modal sheet */
+          .cm-overlay {
+            padding: 0;
+            align-items: stretch;
+          }
+          .cm-modal {
+            max-width: 100%;
+            height: 100dvh;
+            max-height: 100dvh;
+            border-radius: 0;
+            border: none;
+          }
+          .cm-modal-header {
+            padding: 14px 16px;
+          }
+          .cm-stepper {
+            padding: 14px 16px 12px;
+          }
+          .cm-step {
+            min-width: 122px;
+          }
+          .cm-step-last {
+            min-width: 96px;
+          }
+          .cm-step-circle {
+            width: 32px;
+            height: 32px;
+          }
+          .cm-modal-body {
+            padding: 16px;
+            gap: 14px;
+          }
+          .cm-grid-2, .cm-faq-fields {
+            grid-template-columns: 1fr;
+            gap: 12px;
+          }
+          .cm-input, .cm-select, .cm-textarea, .cm-input-sm, .cm-search-input {
+            font-size: 16px;
+          }
+          .cm-upload-top {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .cm-upload-trigger {
+            width: 100%;
+            min-height: 38px;
+          }
+          .cm-section-bar .cm-btn {
+            width: 100%;
+            min-height: 38px;
+          }
+          .cm-module-head {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .cm-module-inputs {
+            width: 100%;
+          }
+          .cm-module-duration-input {
+            flex: 1 1 100px;
+            width: auto;
+          }
+          .cm-module-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .cm-module-actions .cm-btn {
+            width: 100%;
+            min-height: 36px;
+          }
+          .cm-topic-head {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .cm-topic-controls {
+            justify-content: space-between;
+            width: 100%;
+          }
+          .cm-meet-row input {
+            width: 100% !important;
+          }
+          .cm-faq-card {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .cm-faq-card .cm-close-btn {
+            align-self: flex-end;
+          }
+
+          .cm-modal-footer {
+            padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 8px;
+          }
+          .cm-footer-cancel {
+            width: 100%;
+            min-height: 40px;
+          }
+          .cm-footer-right {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+          }
+          .cm-footer-right .cm-btn {
+            flex: 1 1 120px;
+            min-height: 42px;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .cm-stats {
+            grid-template-columns: 1fr;
+          }
+          .cm-course-main {
+            align-items: flex-start;
+          }
+          .cm-thumb {
+            width: 56px;
+            height: 40px;
+          }
+        }
+      `}</style>
+
+      {toast && (
+        <div className={`cm-toast cm-toast-${toast.type}`} role="status">
+          {toast.message}
         </div>
-        <button style={styles.createBtn} onClick={openCreate}>
-          <span style={{ fontSize: 20, marginRight: 8 }}>+</span> Create Course
+      )}
+
+      {/* Page Header */}
+      <div className="cm-header">
+        <div className="cm-header-text">
+          <h1 className="cm-title">Courses</h1>
+          <p className="cm-subtitle">Create, organize, and publish courses, modules, and lessons.</p>
+        </div>
+        <button type="button" className="cm-btn cm-btn-primary cm-header-cta" onClick={openCreate}>
+          <PlusIcon /> Create Course
         </button>
       </div>
 
       {/* Stats */}
-      <div style={styles.stats}>
-        <div style={styles.statCard}>
-          <span style={styles.statNumber}>{courses.length}</span>
-          <span style={styles.statLabel}>Total Courses</span>
+      <div className="cm-stats">
+        <div className="cm-stat-card">
+          <span className="cm-stat-label">Total Courses</span>
+          <span className="cm-stat-value">{courses.length}</span>
         </div>
-        <div style={styles.statCard}>
-          <span style={styles.statNumber}>{courses.filter(c => c.isPublished).length}</span>
-          <span style={styles.statLabel}>Published</span>
+        <div className="cm-stat-card">
+          <span className="cm-stat-label">Published</span>
+          <span className="cm-stat-value">{publishedCount}</span>
         </div>
-        <div style={styles.statCard}>
-          <span style={styles.statNumber}>{courses.filter(c => !c.isPublished).length}</span>
-          <span style={styles.statLabel}>Drafts</span>
+        <div className="cm-stat-card">
+          <span className="cm-stat-label">Drafts</span>
+          <span className="cm-stat-value">{draftCount}</span>
         </div>
-        <div style={styles.statCard}>
-          <span style={styles.statNumber}>{categories.length}</span>
-          <span style={styles.statLabel}>Categories</span>
+        <div className="cm-stat-card">
+          <span className="cm-stat-label">Categories</span>
+          <span className="cm-stat-value">{categories.length}</span>
         </div>
       </div>
 
-      {/* Search */}
-      <div style={styles.searchBar}>
-        <input
-          type="text"
-          placeholder="🔍 Search courses by title, category, or subtitle..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={styles.searchInput}
-        />
+      {/* Search & Status Filter */}
+      <div className="cm-toolbar">
+        <div className="cm-search-wrap">
+          <span className="cm-search-icon">
+            <SearchIcon />
+          </span>
+          <input
+            type="text"
+            placeholder="Search by course title, category, or subtitle..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="cm-search-input"
+          />
+        </div>
+
+        <div className="cm-filter-group">
+          <button
+            type="button"
+            className={`cm-filter-btn ${statusFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('all')}
+          >
+            All ({courses.length})
+          </button>
+          <button
+            type="button"
+            className={`cm-filter-btn ${statusFilter === 'published' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('published')}
+          >
+            Published ({publishedCount})
+          </button>
+          <button
+            type="button"
+            className={`cm-filter-btn ${statusFilter === 'draft' ? 'active' : ''}`}
+            onClick={() => setStatusFilter('draft')}
+          >
+            Drafts ({draftCount})
+          </button>
+        </div>
       </div>
 
       {/* Course List */}
-      <div style={styles.courseList}>
+      <div className="cm-list">
         {loading ? (
-          <div style={styles.loading}>Loading courses...</div>
+          <div className="cm-empty">
+            <p>Loading courses...</p>
+          </div>
         ) : filteredCourses.length === 0 ? (
-          <div style={styles.emptyState}>
-            <span style={styles.emptyIcon}>📭</span>
-            <p>No courses found</p>
-            <p style={styles.emptySub}>Click "Create Course" to add your first course</p>
+          <div className="cm-empty">
+            <div className="cm-empty-icon">
+              <BookIcon />
+            </div>
+            <h3>No courses found</h3>
+            <p>
+              {search || statusFilter !== 'all'
+                ? 'Try adjusting your search or filter.'
+                : 'Click "Create Course" to add your first course.'}
+            </p>
           </div>
         ) : (
-          filteredCourses.map(course => (
-            <div key={course._id} style={styles.courseCard}>
-              <div style={styles.courseInfo}>
-                <div style={styles.thumbnail}>
-                  {course.thumbnail?.url ? (
-                    <img src={course.thumbnail.url} alt={course.title} style={styles.thumbnailImg} />
-                  ) : (
-                    <span style={styles.thumbnailPlaceholder}>📷</span>
-                  )}
-                </div>
-                <div style={styles.courseDetails}>
-                  <h3 style={styles.courseTitle}>{course.title}</h3>
-                  {course.subtitle && <p style={styles.courseSubtitle}>{course.subtitle}</p>}
-                  <div style={styles.courseMeta}>
-                    <span style={styles.metaItem}>
-                      📁 {course.category?.name || 'No Category'}
-                      {course.subcategory && ` → ${course.subcategory.name}`}
-                    </span>
-                    <span style={styles.metaItem}>📚 {course.steps?.length || 0} Modules</span>
-                    <span style={styles.metaItem}>🎬 {course.steps?.reduce((acc, s) => acc + (s.topics?.length || 0), 0) || 0} Topics</span>
-                    <span style={styles.metaItem}>⭐ {course.rating || 0}</span>
-                  </div>
-                  <div style={styles.tags}>
-                    {course.level && <span style={styles.tag}>{course.level}</span>}
-                    {course.isPublished ? (
-                      <span style={styles.publishedTag}>Published</span>
-                    ) : (
-                      <span style={styles.draftTag}>Draft</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-              <div style={styles.courseActions}>
-                <button style={styles.editBtn} onClick={() => openEdit(course)}>
-                  ✎ Edit
-                </button>
-                <button style={styles.deleteBtn} onClick={() => handleDelete(course._id)}>
-                  🗑 Delete
-                </button>
-              </div>
+          <>
+            <div className="cm-table-wrap">
+              <table className="cm-table">
+                <thead>
+                  <tr>
+                    <th>Course</th>
+                    <th>Category</th>
+                    <th>Curriculum</th>
+                    <th>Level</th>
+                    <th>Status</th>
+                    <th className="cm-th-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredCourses.map((course) => {
+                    const moduleCount = course.steps?.length || 0;
+                    const topicCount =
+                      course.steps?.reduce((acc, s) => acc + (s.topics?.length || 0), 0) || 0;
+                    const moduleLabel = `${moduleCount} ${moduleCount === 1 ? 'module' : 'modules'}`;
+                    const topicLabel = `${topicCount} ${topicCount === 1 ? 'topic' : 'topics'}`;
+
+                    return (
+                      <tr key={course._id}>
+                        <td>
+                          <div className="cm-cell-course">
+                            <div className="cm-thumb">
+                              {course.thumbnail?.url ? (
+                                <img src={course.thumbnail.url} alt={course.title} />
+                              ) : (
+                                <ImageIcon />
+                              )}
+                            </div>
+                            <div className="cm-course-text">
+                              <h3 className="cm-course-title">{course.title}</h3>
+                              {course.subtitle && (
+                                <p className="cm-course-sub" title={course.subtitle}>
+                                  {course.subtitle}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <span>{course.category?.name || 'Uncategorized'}</span>
+                          {course.subcategory && (
+                            <div className="cm-curriculum-sub">{course.subcategory.name}</div>
+                          )}
+                        </td>
+                        <td>
+                          <div className="cm-curriculum-main">
+                            {moduleLabel} · {topicLabel}
+                          </div>
+                          {course.rating ? (
+                            <div className="cm-curriculum-sub">Rating {course.rating}/5</div>
+                          ) : null}
+                        </td>
+                        <td>
+                          {course.level ? (
+                            <span className="cm-level-pill">{course.level}</span>
+                          ) : (
+                            <span className="cm-hint">—</span>
+                          )}
+                        </td>
+                        <td>
+                          <span
+                            className={`cm-status-pill ${
+                              course.isPublished ? 'cm-badge-published' : 'cm-badge-draft'
+                            }`}
+                          >
+                            <span className="cm-status-dot" />
+                            {course.isPublished ? 'Published' : 'Draft'}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="cm-row-actions">
+                            <button
+                              type="button"
+                              className="cm-btn cm-btn-secondary cm-btn-sm"
+                              onClick={() => openEdit(course)}
+                            >
+                              <EditIcon /> Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="cm-btn cm-btn-danger-outline cm-btn-sm"
+                              onClick={() => handleDelete(course._id)}
+                            >
+                              <TrashIcon /> Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          ))
+
+            <div className="cm-mobile-list">
+              {filteredCourses.map((course) => {
+                const moduleCount = course.steps?.length || 0;
+                const topicCount =
+                  course.steps?.reduce((acc, s) => acc + (s.topics?.length || 0), 0) || 0;
+                const moduleLabel = `${moduleCount} ${moduleCount === 1 ? 'module' : 'modules'}`;
+                const topicLabel = `${topicCount} ${topicCount === 1 ? 'topic' : 'topics'}`;
+
+                return (
+                  <div key={course._id} className="cm-course-row">
+                    <div className="cm-course-main">
+                      <div className="cm-thumb">
+                        {course.thumbnail?.url ? (
+                          <img src={course.thumbnail.url} alt={course.title} />
+                        ) : (
+                          <ImageIcon />
+                        )}
+                      </div>
+                      <div className="cm-course-info">
+                        <h3 className="cm-course-title">{course.title}</h3>
+                        {course.subtitle && <p className="cm-course-sub">{course.subtitle}</p>}
+                        <div className="cm-meta-row">
+                          <span
+                            className={`cm-status-pill ${
+                              course.isPublished ? 'cm-badge-published' : 'cm-badge-draft'
+                            }`}
+                          >
+                            <span className="cm-status-dot" />
+                            {course.isPublished ? 'Published' : 'Draft'}
+                          </span>
+                          {course.level && <span className="cm-level-pill">{course.level}</span>}
+                          <span>
+                            {course.category?.name || 'Uncategorized'}
+                            {course.subcategory ? ` / ${course.subcategory.name}` : ''}
+                          </span>
+                          <span>
+                            {moduleLabel} · {topicLabel}
+                          </span>
+                          {course.rating ? <span>Rating {course.rating}/5</span> : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="cm-row-actions">
+                      <button
+                        type="button"
+                        className="cm-btn cm-btn-secondary cm-btn-sm"
+                        onClick={() => openEdit(course)}
+                      >
+                        <EditIcon /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="cm-btn cm-btn-danger-outline cm-btn-sm"
+                        onClick={() => handleDelete(course._id)}
+                      >
+                        <TrashIcon /> Delete
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 
-      {/* Modal */}
+      {/* Create / Edit Modal */}
       {modalOpen && (
-        <div style={styles.modalOverlay} onClick={(e) => e.target === e.currentTarget && !isSubmitting && closeModal()}>
-          <div style={styles.modal}>
-            <div style={styles.modalHeader}>
-              <h2 style={styles.modalTitle}>{editId ? '✎ Edit Course' : '✦ Create New Course'}</h2>
-              <button style={styles.closeBtn} onClick={closeModal} disabled={isSubmitting}>×</button>
+        <div
+          className="cm-overlay"
+          onClick={(e) => e.target === e.currentTarget && !isSubmitting && closeModal()}
+        >
+          <div className="cm-modal" role="dialog" aria-modal="true">
+            <div className="cm-modal-header">
+              <div>
+                <h2 className="cm-modal-title">
+                  {editId ? 'Edit Course' : 'Create New Course'}
+                </h2>
+                <p className="cm-modal-step">
+                  Step {activeTab + 1} of {TABS.length} — {TABS[activeTab].label}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="cm-close-btn"
+                onClick={closeModal}
+                disabled={isSubmitting}
+                aria-label="Close modal"
+              >
+                <CloseIcon />
+              </button>
             </div>
 
-            {/* Progress Bar */}
-            <div style={styles.progressBar}>
-              <div style={{
-                ...styles.progressFill,
-                width: `${((activeTab + 1) / tabs.length) * 100}%`
-              }} />
+            {/* Multi-Step Progress */}
+            <div className="cm-stepper" role="tablist" aria-label="Course creation steps">
+              {TABS.map((tab, index) => {
+                const completed = isStepCompleted(index);
+                const status =
+                  index === activeTab ? 'active' : completed ? 'completed' : 'pending';
+                const isLast = index === TABS.length - 1;
+                const statusLabel =
+                  status === 'completed'
+                    ? 'Completed'
+                    : status === 'active'
+                    ? 'In Progress'
+                    : 'Pending';
+
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={status === 'active'}
+                    className={`cm-step cm-step-${status} ${isLast ? 'cm-step-last' : ''}`}
+                    onClick={() => goToTab(index)}
+                  >
+                    <div className="cm-step-top">
+                      <span className="cm-step-circle">
+                        <span className="cm-step-circle-inner">
+                          {status === 'completed' ? <CheckIcon size={15} /> : tab.icon}
+                        </span>
+                      </span>
+                      {!isLast && <span className="cm-step-line" aria-hidden="true" />}
+                    </div>
+                    <span className="cm-step-kicker">STEP {index + 1}</span>
+                    <span className="cm-step-title">{tab.label}</span>
+                    <span className="cm-step-status">{statusLabel}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div style={styles.tabs}>
-              {tabs.map((tab, index) => (
-                <button
-                  key={index}
-                  style={{
-                    ...styles.tab,
-                    ...(activeTab === index ? styles.activeTab : {}),
-                    ...(index < activeTab ? styles.completedTab : {})
-                  }}
-                  onClick={() => setActiveTab(index)}
-                >
-                  {index < activeTab ? '✓ ' : ''}{tab}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={handleSubmit} style={styles.modalBody}>
-              {/* Tab 0: Basic Info */}
-              {activeTab === 0 && (
-                <div style={styles.tabContent}>
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Course Title *</label>
-                    <input
-                      type="text"
-                      name="title"
-                      value={form.title}
-                      onChange={handleChange}
-                      placeholder="e.g. Full Stack Web Development"
-                      style={styles.input}
-                      required
-                    />
+            <form onSubmit={handleSubmit} className="cm-modal-form" noValidate>
+              <div className="cm-modal-body" ref={modalBodyRef}>
+                {submitError && (
+                  <div className="cm-error-banner" role="alert">
+                    {submitError}
                   </div>
-
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Subtitle</label>
-                    <input
-                      type="text"
-                      name="subtitle"
-                      value={form.subtitle}
-                      onChange={handleChange}
-                      placeholder="Short tagline for the course"
-                      style={styles.input}
-                    />
-                  </div>
-
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Category *</label>
-                      <select
-                        name="category"
-                        value={form.category}
-                        onChange={handleCategoryChange}
-                        style={styles.select}
-                        required
-                      >
-                        <option value="">Select Category</option>
-                        {categories.map(cat => (
-                          <option key={cat._id} value={cat._id}>
-                            {getCategoryDisplay(cat, 0)}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Subcategory</label>
-                      <select
-                        name="subcategory"
-                        value={form.subcategory}
-                        onChange={handleChange}
-                        style={styles.select}
-                        disabled={!subcategories.length}
-                      >
-                        <option value="">Select Subcategory</option>
-                        {subcategories.map(sub => (
-                          <option key={sub._id} value={sub._id}>
-                            {sub.name}
-                          </option>
-                        ))}
-                      </select>
-                      {subcategories.length === 0 && form.category && (
-                        <span style={styles.hint}>No subcategories available</span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Level</label>
-                      <select
-                        name="level"
-                        value={form.level}
-                        onChange={handleChange}
-                        style={styles.select}
-                      >
-                        <option value="">Select Level</option>
-                        <option value="Beginner">Beginner</option>
-                        <option value="Intermediate">Intermediate</option>
-                        <option value="Advanced">Advanced</option>
-                      </select>
-                    </div>
-
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Duration</label>
+                )}
+                {/* Tab 0: Basic Info */}
+                {activeTab === 0 && (
+                  <>
+                    <div className="cm-field">
+                      <label className="cm-label">
+                        Course Title<span className="cm-req">*</span>
+                      </label>
                       <input
                         type="text"
-                        name="duration"
-                        value={form.duration}
+                        name="title"
+                        value={form.title}
                         onChange={handleChange}
-                        placeholder="e.g. 6 months"
-                        style={styles.input}
+                        placeholder="e.g. Full Stack Web Development"
+                        className="cm-input"
+                        required
                       />
                     </div>
-                  </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Description</label>
-                    <textarea
-                      name="description"
-                      value={form.description}
-                      onChange={handleChange}
-                      placeholder="Detailed course description..."
-                      style={styles.textarea}
-                      rows="3"
-                    />
-                  </div>
+                    <div className="cm-field">
+                      <label className="cm-label">Subtitle</label>
+                      <input
+                        type="text"
+                        name="subtitle"
+                        value={form.subtitle}
+                        onChange={handleChange}
+                        placeholder="Short tagline for the course"
+                        className="cm-input"
+                      />
+                    </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>About / Learning Outcomes</label>
-                    <textarea
-                      name="about"
-                      value={form.about}
-                      onChange={handleChange}
-                      placeholder="What will students learn?"
-                      style={styles.textarea}
-                      rows="3"
-                    />
-                  </div>
+                    <div className="cm-grid-2">
+                      <div className="cm-field">
+                        <label className="cm-label">
+                          Category<span className="cm-req">*</span>
+                        </label>
+                        <select
+                          name="category"
+                          value={form.category}
+                          onChange={handleCategoryChange}
+                          className="cm-select"
+                          required
+                        >
+                          <option value="">Select Category</option>
+                          {categories.map((cat) => (
+                            <option key={cat._id} value={cat._id}>
+                              {cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Highlights</label>
-                    <div style={styles.highlightsContainer}>
-                      <div style={styles.highlightInput}>
+                      <div className="cm-field">
+                        <label className="cm-label">Subcategory</label>
+                        <select
+                          name="subcategory"
+                          value={form.subcategory}
+                          onChange={handleChange}
+                          className="cm-select"
+                          disabled={!subcategories.length}
+                        >
+                          <option value="">Select Subcategory</option>
+                          {subcategories.map((sub) => (
+                            <option key={sub._id} value={sub._id}>
+                              {sub.name}
+                            </option>
+                          ))}
+                        </select>
+                        {subcategories.length === 0 && form.category && (
+                          <span className="cm-hint">No subcategories available for this category</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="cm-grid-2">
+                      <div className="cm-field">
+                        <label className="cm-label">Level</label>
+                        <select
+                          name="level"
+                          value={form.level}
+                          onChange={handleChange}
+                          className="cm-select"
+                        >
+                          <option value="">Select Level</option>
+                          <option value="Beginner">Beginner</option>
+                          <option value="Intermediate">Intermediate</option>
+                          <option value="Advanced">Advanced</option>
+                        </select>
+                      </div>
+
+                      <div className="cm-field">
+                        <label className="cm-label">Duration</label>
+                        <input
+                          type="text"
+                          name="duration"
+                          value={form.duration}
+                          onChange={handleChange}
+                          placeholder="e.g. 6 months"
+                          className="cm-input"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="cm-field">
+                      <label className="cm-label">Description</label>
+                      <textarea
+                        name="description"
+                        value={form.description}
+                        onChange={handleChange}
+                        placeholder="Detailed course description..."
+                        className="cm-textarea"
+                        rows="3"
+                      />
+                    </div>
+
+                    <div className="cm-field">
+                      <label className="cm-label">About / Learning Outcomes</label>
+                      <textarea
+                        name="about"
+                        value={form.about}
+                        onChange={handleChange}
+                        placeholder="What will students learn?"
+                        className="cm-textarea"
+                        rows="3"
+                      />
+                    </div>
+
+                    <div className="cm-field">
+                      <label className="cm-label">Highlights</label>
+                      <div className="cm-inline-row">
                         <input
                           ref={highlightInputRef}
                           type="text"
                           value={newHighlight}
                           onChange={(e) => setNewHighlight(e.target.value)}
-                          placeholder="Add a highlight point"
-                          style={styles.input}
-                          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addHighlight())}
+                          placeholder="Add a key highlight"
+                          className="cm-input"
+                          onKeyDown={(e) =>
+                            e.key === 'Enter' && (e.preventDefault(), addHighlight())
+                          }
                         />
-                        <button type="button" style={styles.addBtn} onClick={addHighlight}>Add</button>
+                        <button
+                          type="button"
+                          className="cm-btn cm-btn-secondary cm-highlight-add-btn"
+                          onClick={addHighlight}
+                        >
+                          Add
+                        </button>
                       </div>
-                      <div style={styles.highlightsList}>
-                        {highlights.map((h, i) => (
-                          <span key={i} style={styles.highlightTag}>
-                            {h}
-                            <button type="button" style={styles.removeBtn} onClick={() => removeHighlight(i)}>×</button>
-                          </span>
-                        ))}
-                      </div>
+                      {highlights.length > 0 && (
+                        <div className="cm-chips">
+                          {highlights.map((h, i) => (
+                            <span key={i} className="cm-chip">
+                              {h}
+                              <button
+                                type="button"
+                                className="cm-chip-remove"
+                                onClick={() => removeHighlight(i)}
+                                aria-label={`Remove ${h}`}
+                              >
+                                <CloseIcon />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                </div>
-              )}
+                  </>
+                )}
 
-              {/* Tab 1: Media */}
-              {activeTab === 1 && (
-                <div style={styles.tabContent}>
-                  <div style={styles.mediaGrid}>
-                    <div style={styles.fileGroup}>
-                      <label style={styles.label}>Thumbnail</label>
-                      <input
-                        type="file"
-                        name="thumbnail"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        style={styles.fileInput}
-                      />
-                      {fileNames.thumbnail && <span style={styles.fileName}>✅ {fileNames.thumbnail}</span>}
-                    </div>
-
-                    <div style={styles.fileGroup}>
-                      <label style={styles.label}>Banner Image</label>
-                      <input
-                        type="file"
-                        name="bannerImage"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        style={styles.fileInput}
-                      />
-                      {fileNames.bannerImage && <span style={styles.fileName}>✅ {fileNames.bannerImage}</span>}
-                    </div>
-
-                    <div style={styles.fileGroup}>
-                      <label style={styles.label}>Course Video</label>
-                      <input
-                        type="file"
-                        name="video"
-                        accept="video/*"
-                        onChange={handleFileChange}
-                        style={styles.fileInput}
-                      />
-                      {fileNames.video && <span style={styles.fileName}>✅ {fileNames.video}</span>}
-                    </div>
-
-                    <div style={styles.fileGroup}>
-                      <label style={styles.label}>Institute Logo</label>
-                      <input
-                        type="file"
-                        name="instituteLogo"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        style={styles.fileInput}
-                      />
-                      {fileNames.instituteLogo && <span style={styles.fileName}>✅ {fileNames.instituteLogo}</span>}
+                {/* Tab 1: Media */}
+                {activeTab === 1 && (
+                  <>
+                    <div className="cm-grid-2">
+                      {MEDIA_FIELDS.map((item) => (
+                        <div key={item.name} className="cm-upload-card">
+                          <div className="cm-upload-top">
+                            <div>
+                              <div className="cm-label">{item.label}</div>
+                              <div className="cm-hint">{item.hint}</div>
+                            </div>
+                            <label className="cm-upload-trigger">
+                              <UploadIcon />
+                              <span>
+                                {fileNames[item.name] || existingMedia[item.name]
+                                  ? 'Replace'
+                                  : 'Choose File'}
+                              </span>
+                              <input
+                                type="file"
+                                name={item.name}
+                                accept={item.accept}
+                                onChange={handleFileChange}
+                              />
+                            </label>
+                          </div>
+                          {fileNames[item.name] ? (
+                            <div className="cm-file-selected">
+                              Selected: {fileNames[item.name]}
+                            </div>
+                          ) : existingMedia[item.name] ? (
+                            <div className="cm-file-selected">
+                              Uploaded (saved on course)
+                            </div>
+                          ) : null}
+                        </div>
+                      ))}
                     </div>
 
-                    <div style={styles.fileGroup}>
-                      <label style={styles.label}>Certificate Sample</label>
-                      <input
-                        type="file"
-                        name="certificateSampleImage"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        style={styles.fileInput}
-                      />
-                      {fileNames.certificateSampleImage && <span style={styles.fileName}>✅ {fileNames.certificateSampleImage}</span>}
-                    </div>
-                  </div>
-
-                  <div style={styles.formGroup}>
-                    <label style={styles.label}>Institute Name</label>
-                    <input
-                      type="text"
-                      name="instituteName"
-                      value={form.instituteName}
-                      onChange={handleChange}
-                      placeholder="e.g. IIT Delhi"
-                      style={styles.input}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Tab 2: Details */}
-              {activeTab === 2 && (
-                <div style={styles.tabContent}>
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>EMI</label>
+                    <div className="cm-field">
+                      <label className="cm-label">Institute Name</label>
                       <input
                         type="text"
-                        name="emi"
-                        value={form.emi}
+                        name="instituteName"
+                        value={form.instituteName}
                         onChange={handleChange}
-                        placeholder="e.g. ₹999/month"
-                        style={styles.input}
+                        placeholder="e.g. Najah Academy"
+                        className="cm-input"
                       />
                     </div>
+                  </>
+                )}
 
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Admission Deadline</label>
-                      <input
-                        type="date"
-                        name="admissionDeadline"
-                        value={form.admissionDeadline}
-                        onChange={handleChange}
-                        style={styles.input}
-                      />
+                {/* Tab 2: Details */}
+                {activeTab === 2 && (
+                  <>
+                    <div className="cm-grid-2">
+                      <div className="cm-field">
+                        <label className="cm-label">EMI</label>
+                        <input
+                          type="text"
+                          name="emi"
+                          value={form.emi}
+                          onChange={handleChange}
+                          placeholder="e.g. ₹999/month"
+                          className="cm-input"
+                        />
+                      </div>
+
+                      <div className="cm-field">
+                        <label className="cm-label">Admission Deadline</label>
+                        <input
+                          type="date"
+                          name="admissionDeadline"
+                          value={form.admissionDeadline}
+                          onChange={handleChange}
+                          className="cm-input"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Rating (0-5)</label>
-                      <input
-                        type="number"
-                        name="rating"
-                        value={form.rating}
-                        onChange={handleChange}
-                        placeholder="4.5"
-                        step="0.1"
-                        min="0"
-                        max="5"
-                        style={styles.input}
-                      />
+                    <div className="cm-grid-2">
+                      <div className="cm-field">
+                        <label className="cm-label">Rating (0–5)</label>
+                        <input
+                          type="number"
+                          name="rating"
+                          value={form.rating}
+                          onChange={handleChange}
+                          placeholder="4.5"
+                          step="0.1"
+                          min="0"
+                          max="5"
+                          className="cm-input"
+                        />
+                      </div>
+
+                      <div className="cm-field">
+                        <label className="cm-label">Total Students</label>
+                        <input
+                          type="number"
+                          name="totalStudents"
+                          value={form.totalStudents}
+                          onChange={handleChange}
+                          placeholder="1000"
+                          className="cm-input"
+                        />
+                      </div>
                     </div>
 
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Total Students</label>
-                      <input
-                        type="number"
-                        name="totalStudents"
-                        value={form.totalStudents}
-                        onChange={handleChange}
-                        placeholder="1000"
-                        style={styles.input}
-                      />
+                    <div className="cm-grid-2">
+                      <div className="cm-field">
+                        <label className="cm-label">Total Ratings</label>
+                        <input
+                          type="number"
+                          name="totalRatings"
+                          value={form.totalRatings}
+                          onChange={handleChange}
+                          placeholder="500"
+                          className="cm-input"
+                        />
+                      </div>
                     </div>
-                  </div>
 
-                  <div style={styles.formRow}>
-                    <div style={styles.formGroup}>
-                      <label style={styles.label}>Total Ratings</label>
-                      <input
-                        type="number"
-                        name="totalRatings"
-                        value={form.totalRatings}
-                        onChange={handleChange}
-                        placeholder="500"
-                        style={styles.input}
-                      />
-                    </div>
-                  </div>
-
-                  <div style={styles.formGroup}>
-                    <label style={styles.checkboxLabel}>
+                    <label className="cm-publish-box">
+                      <div>
+                        <div className="cm-publish-title">Publish Course</div>
+                        <div className="cm-publish-desc">
+                          Published courses are immediately visible to students.
+                        </div>
+                      </div>
                       <input
                         type="checkbox"
                         name="isPublished"
                         checked={form.isPublished}
                         onChange={handleChange}
                       />
-                      Publish Course
                     </label>
-                  </div>
-                </div>
-              )}
+                  </>
+                )}
 
-              {/* Tab 3: Syllabus */}
-              {activeTab === 3 && (
-                <div style={styles.tabContent}>
-                  <button type="button" style={styles.addModuleBtn} onClick={addStep}>
-                    + Add Module
-                  </button>
+                {/* Tab 3: Syllabus */}
+                {activeTab === 3 && (
+                  <>
+                    <div className="cm-section-bar">
+                      <h3 className="cm-section-title">
+                        Course Modules ({steps.length})
+                      </h3>
+                      <button
+                        type="button"
+                        className="cm-btn cm-btn-primary cm-btn-sm"
+                        onClick={addStep}
+                      >
+                        <PlusIcon size={14} /> Add Module
+                      </button>
+                    </div>
 
-                  {steps.length === 0 && (
-                    <p style={styles.emptyModules}>No modules added yet. Click "Add Module" to start building your syllabus.</p>
-                  )}
-
-                  {steps.map((step, stepIndex) => (
-                    <div key={stepIndex} style={styles.moduleCard}>
-                      <div style={styles.moduleHeader}>
-                        <div style={styles.moduleTitle}>
-                          <span style={styles.moduleNumber}>Module {stepIndex + 1}</span>
-                          <input
-                            type="text"
-                            value={step.title}
-                            onChange={(e) => updateStep(stepIndex, 'title', e.target.value)}
-                            placeholder="Module title"
-                            style={styles.moduleInput}
-                          />
-                          <input
-                            type="text"
-                            value={step.duration}
-                            onChange={(e) => updateStep(stepIndex, 'duration', e.target.value)}
-                            placeholder="Duration"
-                            style={styles.moduleDuration}
-                          />
-                          <label style={styles.specializationLabel}>
-                            <input
-                              type="checkbox"
-                              checked={step.isSpecialization}
-                              onChange={(e) => updateStep(stepIndex, 'isSpecialization', e.target.checked)}
-                            />
-                            Specialization
-                          </label>
-                        </div>
-                        <div style={styles.moduleActions}>
-                          <button type="button" style={styles.addTopicBtn} onClick={() => addTopic(stepIndex)}>
-                            + Topic
-                          </button>
-                          <button type="button" style={styles.removeModuleBtn} onClick={() => removeStep(stepIndex)}>
-                            Remove
-                          </button>
-                        </div>
+                    {steps.length === 0 ? (
+                      <div className="cm-empty-box">
+                        No modules added yet. Click "Add Module" to start building the syllabus.
                       </div>
-
-                      <div style={styles.topicsContainer}>
-                        {step.topics.map((topic, topicIndex) => (
-                          <div key={topicIndex} style={styles.topicCard}>
-                            <div style={styles.topicHeader}>
+                    ) : (
+                      steps.map((step, stepIndex) => (
+                        <div key={stepIndex} className="cm-module-card">
+                          <div className="cm-module-head">
+                            <div className="cm-module-inputs">
+                              <span className="cm-module-index">Module {stepIndex + 1}</span>
                               <input
                                 type="text"
-                                value={topic.title}
-                                onChange={(e) => updateTopic(stepIndex, topicIndex, 'title', e.target.value)}
-                                placeholder="Topic title"
-                                style={styles.topicInput}
+                                value={step.title}
+                                onChange={(e) => updateStep(stepIndex, 'title', e.target.value)}
+                                placeholder="Module title"
+                                className="cm-input-sm cm-module-title-input"
                               />
-                              <div style={styles.topicActions}>
-                                <label style={styles.checkboxLabelSmall}>
-                                  <input
-                                    type="checkbox"
-                                    checked={topic.isPreview}
-                                    onChange={(e) => updateTopic(stepIndex, topicIndex, 'isPreview', e.target.checked)}
-                                  />
-                                  Preview
-                                </label>
-                                <label style={styles.checkboxLabelSmall}>
-                                  <input
-                                    type="checkbox"
-                                    checked={topic.isLive}
-                                    onChange={(e) => updateTopic(stepIndex, topicIndex, 'isLive', e.target.checked)}
-                                  />
-                                  Live Class
-                                </label>
-                                <button type="button" style={styles.removeTopicBtn} onClick={() => removeTopic(stepIndex, topicIndex)}>
-                                  ×
-                                </button>
-                              </div>
-                            </div>
-
-                            <textarea
-                              value={topic.description}
-                              onChange={(e) => updateTopic(stepIndex, topicIndex, 'description', e.target.value)}
-                              placeholder="Topic description"
-                              style={styles.topicTextarea}
-                              rows="2"
-                            />
-
-                            {topic.isLive && (
-                              <div style={styles.meetFields}>
+                              <input
+                                type="text"
+                                value={step.duration}
+                                onChange={(e) => updateStep(stepIndex, 'duration', e.target.value)}
+                                placeholder="Duration"
+                                className="cm-input-sm cm-module-duration-input"
+                              />
+                              <label className="cm-check-label">
                                 <input
-                                  type="datetime-local"
-                                  value={topic.meetDateTime}
-                                  onChange={(e) => updateTopic(stepIndex, topicIndex, 'meetDateTime', e.target.value)}
-                                  style={styles.meetInput}
+                                  type="checkbox"
+                                  checked={step.isSpecialization}
+                                  onChange={(e) =>
+                                    updateStep(stepIndex, 'isSpecialization', e.target.checked)
+                                  }
                                 />
-                                <input
-                                  type="number"
-                                  value={topic.meetDuration}
-                                  onChange={(e) => updateTopic(stepIndex, topicIndex, 'meetDuration', e.target.value)}
-                                  placeholder="Duration (min)"
-                                  style={styles.meetDurationInput}
-                                />
-                                {topic.meetLink && (
-                                  <a href={topic.meetLink} target="_blank" rel="noopener noreferrer" style={styles.meetLink}>
-                                    🔗 Google Meet Link Generated
-                                  </a>
-                                )}
-                                {!topic.meetLink && topic.meetDateTime && (
-                                  <span style={styles.meetPending}>⏳ Meet link will be generated on save</span>
-                                )}
-                              </div>
-                            )}
-
-                            <div style={styles.topicVideo}>
-                              <label style={styles.videoLabel}>
-                                🎬 Upload Topic Video
-                                <input
-                                  type="file"
-                                  accept="video/*"
-                                  onChange={(e) => handleTopicFileChange(stepIndex, topicIndex, e.target.files[0])}
-                                  style={styles.videoInput}
-                                />
+                                Specialization
                               </label>
-                              {topic.video && <span style={styles.videoUploaded}>✅ Video uploaded: {topic.video}</span>}
-                              {topic.videoFile && <span style={styles.videoUploaded}>✅ File selected: {topic.videoFile.name}</span>}
+                            </div>
+                            <div className="cm-module-actions">
+                              <button
+                                type="button"
+                                className="cm-btn cm-btn-secondary cm-btn-sm"
+                                onClick={() => addTopic(stepIndex)}
+                              >
+                                <PlusIcon size={13} /> Topic
+                              </button>
+                              <button
+                                type="button"
+                                className="cm-btn cm-btn-danger-outline cm-btn-sm"
+                                onClick={() => removeStep(stepIndex)}
+                              >
+                                Remove
+                              </button>
                             </div>
                           </div>
-                        ))}
-                      </div>
+
+                          <div className="cm-topics-wrap">
+                            {step.topics.length === 0 ? (
+                              <span className="cm-hint">No topics in this module yet.</span>
+                            ) : (
+                              step.topics.map((topic, topicIndex) => (
+                                <div key={topicIndex} className="cm-topic-card">
+                                  <div className="cm-topic-head">
+                                    <input
+                                      type="text"
+                                      value={topic.title}
+                                      onChange={(e) =>
+                                        updateTopic(stepIndex, topicIndex, 'title', e.target.value)
+                                      }
+                                      placeholder="Topic title"
+                                      className="cm-input-sm cm-topic-title-input"
+                                    />
+                                    <div className="cm-topic-controls">
+                                      <label className="cm-check-label">
+                                        <input
+                                          type="checkbox"
+                                          checked={topic.isPreview}
+                                          onChange={(e) =>
+                                            updateTopic(
+                                              stepIndex,
+                                              topicIndex,
+                                              'isPreview',
+                                              e.target.checked
+                                            )
+                                          }
+                                        />
+                                        Preview
+                                      </label>
+                                      <label className="cm-check-label">
+                                        <input
+                                          type="checkbox"
+                                          checked={topic.isLive}
+                                          onChange={(e) =>
+                                            updateTopic(
+                                              stepIndex,
+                                              topicIndex,
+                                              'isLive',
+                                              e.target.checked
+                                            )
+                                          }
+                                        />
+                                        Live Class
+                                      </label>
+                                      <button
+                                        type="button"
+                                        className="cm-close-btn"
+                                        onClick={() => removeTopic(stepIndex, topicIndex)}
+                                        aria-label="Remove topic"
+                                      >
+                                        <CloseIcon />
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  <textarea
+                                    value={topic.description}
+                                    onChange={(e) =>
+                                      updateTopic(
+                                        stepIndex,
+                                        topicIndex,
+                                        'description',
+                                        e.target.value
+                                      )
+                                    }
+                                    placeholder="Topic description"
+                                    className="cm-textarea"
+                                    style={{ minHeight: 62 }}
+                                    rows="2"
+                                  />
+
+                                  {topic.isLive && (
+                                    <div className="cm-meet-row">
+                                      <input
+                                        type="datetime-local"
+                                        value={topic.meetDateTime}
+                                        onChange={(e) =>
+                                          updateTopic(
+                                            stepIndex,
+                                            topicIndex,
+                                            'meetDateTime',
+                                            e.target.value
+                                          )
+                                        }
+                                        className="cm-input-sm"
+                                      />
+                                      <input
+                                        type="number"
+                                        value={topic.meetDuration}
+                                        onChange={(e) =>
+                                          updateTopic(
+                                            stepIndex,
+                                            topicIndex,
+                                            'meetDuration',
+                                            e.target.value
+                                          )
+                                        }
+                                        placeholder="Duration (min)"
+                                        className="cm-input-sm"
+                                        style={{ width: 120 }}
+                                      />
+                                      {topic.meetLink && (
+                                        <a
+                                          href={topic.meetLink}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="cm-meet-link"
+                                        >
+                                          Google Meet Link
+                                        </a>
+                                      )}
+                                      {!topic.meetLink && topic.meetDateTime && (
+                                        <span className="cm-meet-pending">
+                                          Meet link will be generated on save
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+
+                                  <div className="cm-topic-video-row">
+                                    <label className="cm-upload-trigger">
+                                      <UploadIcon />
+                                      <span>Upload Topic Video</span>
+                                      <input
+                                        type="file"
+                                        accept="video/*"
+                                        onChange={(e) =>
+                                          handleTopicFileChange(
+                                            stepIndex,
+                                            topicIndex,
+                                            e.target.files[0]
+                                          )
+                                        }
+                                      />
+                                    </label>
+                                    {topic.video && (
+                                      <span className="cm-file-selected">
+                                        Uploaded: {topic.video}
+                                      </span>
+                                    )}
+                                    {topic.videoFile && (
+                                      <span className="cm-file-selected">
+                                        Selected: {topic.videoFile.name}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </>
+                )}
+
+                {/* Tab 4: FAQs */}
+                {activeTab === 4 && (
+                  <>
+                    <div className="cm-section-bar">
+                      <h3 className="cm-section-title">
+                        Frequently Asked Questions ({faqs.length})
+                      </h3>
+                      <button
+                        type="button"
+                        className="cm-btn cm-btn-primary cm-btn-sm"
+                        onClick={addFaq}
+                      >
+                        <PlusIcon size={14} /> Add FAQ
+                      </button>
                     </div>
-                  ))}
-                </div>
-              )}
 
-              {/* Tab 4: FAQs */}
-              {activeTab === 4 && (
-                <div style={styles.tabContent}>
-                  <button type="button" style={styles.addFaqBtn} onClick={addFaq}>
-                    + Add FAQ
-                  </button>
-
-                  {faqs.length === 0 && (
-                    <p style={styles.emptyFaqs}>No FAQs added yet.</p>
-                  )}
-
-                  {faqs.map((faq, index) => (
-                    <div key={index} style={styles.faqCard}>
-                      <div style={styles.faqRow}>
-                        <input
-                          type="text"
-                          value={faq.question}
-                          onChange={(e) => updateFaq(index, 'question', e.target.value)}
-                          placeholder="Question"
-                          style={styles.faqInput}
-                        />
-                        <input
-                          type="text"
-                          value={faq.answer}
-                          onChange={(e) => updateFaq(index, 'answer', e.target.value)}
-                          placeholder="Answer"
-                          style={styles.faqInput}
-                        />
-                        <button type="button" style={styles.removeFaqBtn} onClick={() => removeFaq(index)}>
-                          ×
-                        </button>
+                    {faqs.length === 0 ? (
+                      <div className="cm-empty-box">
+                        No FAQs added yet. Click "Add FAQ" to add common student questions.
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ) : (
+                      faqs.map((faq, index) => (
+                        <div key={index} className="cm-faq-card">
+                          <div className="cm-faq-fields">
+                            <input
+                              type="text"
+                              value={faq.question}
+                              onChange={(e) => updateFaq(index, 'question', e.target.value)}
+                              placeholder="Question"
+                              className="cm-input-sm"
+                            />
+                            <input
+                              type="text"
+                              value={faq.answer}
+                              onChange={(e) => updateFaq(index, 'answer', e.target.value)}
+                              placeholder="Answer"
+                              className="cm-input-sm"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            className="cm-close-btn"
+                            onClick={() => removeFaq(index)}
+                            aria-label="Remove FAQ"
+                          >
+                            <CloseIcon />
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </>
+                )}
+              </div>
 
-              <div style={styles.modalFooter}>
-                <button type="button" style={styles.cancelBtn} onClick={closeModal} disabled={isSubmitting}>
+              <div className="cm-modal-footer">
+                <button
+                  type="button"
+                  className="cm-btn cm-btn-ghost cm-footer-cancel"
+                  onClick={closeModal}
+                  disabled={isSubmitting}
+                >
                   Cancel
                 </button>
-                <div style={styles.navButtons}>
+                <div className="cm-footer-right">
                   {activeTab > 0 && (
-                    <button type="button" style={styles.prevBtn} onClick={prevTab}>
-                      ← Previous
+                    <button
+                      type="button"
+                      className="cm-btn cm-btn-secondary"
+                      onClick={prevTab}
+                      disabled={isSubmitting}
+                    >
+                      Previous
                     </button>
                   )}
-                  {activeTab < tabs.length - 1 ? (
-                    <button type="button" style={styles.nextBtn} onClick={nextTab}>
-                      Next →
+                  {editId && activeTab < TABS.length - 1 && (
+                    <button
+                      type="submit"
+                      className="cm-btn cm-btn-secondary"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting ? 'Saving...' : 'Save Changes'}
+                    </button>
+                  )}
+                  {activeTab < TABS.length - 1 ? (
+                    <button
+                      type="button"
+                      className="cm-btn cm-btn-primary"
+                      onClick={nextTab}
+                    >
+                      Next
                     </button>
                   ) : (
-                    <button type="submit" style={styles.submitBtn} disabled={isSubmitting}>
-                      {isSubmitting ? '⏳ Saving...' : editId ? '💾 Update Course' : '✨ Create Course'}
+                    <button
+                      type="submit"
+                      className="cm-btn cm-btn-primary"
+                      disabled={isSubmitting}
+                    >
+                      {isSubmitting
+                        ? uploadProgress !== null && uploadProgress < 100
+                          ? `Uploading ${uploadProgress}%...`
+                          : 'Saving...'
+                        : editId
+                          ? 'Save Changes'
+                          : 'Create Course'}
                     </button>
                   )}
                 </div>
@@ -1132,728 +2990,6 @@ const CreateCourse = () => {
       )}
     </div>
   );
-};
-
-// ==================== STYLES ====================
-const styles = {
-  container: {
-    maxWidth: 1200,
-    margin: '0 auto',
-    padding: '24px',
-    fontFamily: "'Segoe UI', -apple-system, sans-serif",
-  },
-  header: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 24,
-    flexWrap: 'wrap',
-    gap: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 700,
-    color: '#1a2332',
-    margin: 0,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#6c7a8d',
-    margin: '4px 0 0',
-  },
-  createBtn: {
-    padding: '12px 28px',
-    background: '#4a6cf7',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    fontSize: 15,
-    fontWeight: 600,
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    transition: 'all 0.2s',
-  },
-  stats: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-    gap: 16,
-    marginBottom: 24,
-  },
-  statCard: {
-    background: '#fff',
-    padding: '20px',
-    borderRadius: 12,
-    border: '1px solid #e8edf4',
-    textAlign: 'center',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-  },
-  statNumber: {
-    fontSize: 28,
-    fontWeight: 700,
-    color: '#1a2332',
-    display: 'block',
-  },
-  statLabel: {
-    fontSize: 13,
-    color: '#6c7a8d',
-    marginTop: 4,
-  },
-  searchBar: {
-    marginBottom: 24,
-  },
-  searchInput: {
-    width: '100%',
-    padding: '12px 16px',
-    border: '2px solid #e8edf4',
-    borderRadius: 8,
-    fontSize: 14,
-    outline: 'none',
-    transition: 'border 0.2s',
-    background: '#fff',
-  },
-  courseList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 12,
-  },
-  courseCard: {
-    background: '#fff',
-    border: '1px solid #e8edf4',
-    borderRadius: 12,
-    padding: '16px 20px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    transition: 'all 0.2s',
-    boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-  },
-  courseInfo: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 16,
-    flex: 1,
-  },
-  thumbnail: {
-    width: 64,
-    height: 48,
-    borderRadius: 8,
-    overflow: 'hidden',
-    background: '#f0f2f5',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  thumbnailImg: {
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-  },
-  thumbnailPlaceholder: {
-    fontSize: 24,
-  },
-  courseDetails: {
-    flex: 1,
-  },
-  courseTitle: {
-    fontSize: 16,
-    fontWeight: 600,
-    color: '#1a2332',
-    margin: 0,
-  },
-  courseSubtitle: {
-    fontSize: 13,
-    color: '#6c7a8d',
-    margin: '2px 0 6px',
-  },
-  courseMeta: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 6,
-  },
-  metaItem: {
-    fontSize: 12,
-    color: '#6c7a8d',
-  },
-  tags: {
-    display: 'flex',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  tag: {
-    fontSize: 11,
-    padding: '2px 10px',
-    borderRadius: 12,
-    background: '#f0f2f5',
-    color: '#4a5a6a',
-  },
-  publishedTag: {
-    fontSize: 11,
-    padding: '2px 10px',
-    borderRadius: 12,
-    background: '#d4edda',
-    color: '#155724',
-  },
-  draftTag: {
-    fontSize: 11,
-    padding: '2px 10px',
-    borderRadius: 12,
-    background: '#f8d7da',
-    color: '#721c24',
-  },
-  courseActions: {
-    display: 'flex',
-    gap: 8,
-  },
-  editBtn: {
-    padding: '6px 16px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    background: '#fff',
-    color: '#4a6cf7',
-    fontSize: 13,
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  deleteBtn: {
-    padding: '6px 16px',
-    border: '1px solid #fde8e8',
-    borderRadius: 6,
-    background: '#fff',
-    color: '#e53e3e',
-    fontSize: 13,
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  loading: {
-    textAlign: 'center',
-    padding: 40,
-    color: '#6c7a8d',
-  },
-  emptyState: {
-    textAlign: 'center',
-    padding: 60,
-    color: '#a0aec0',
-  },
-  emptyIcon: {
-    fontSize: 48,
-    display: 'block',
-    marginBottom: 12,
-  },
-  emptySub: {
-    fontSize: 13,
-    color: '#cbd5e0',
-  },
-  modalOverlay: {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    background: 'rgba(0,0,0,0.6)',
-    backdropFilter: 'blur(4px)',
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    padding: '20px',
-    overflow: 'auto',
-    zIndex: 999,
-  },
-  modal: {
-    background: '#fff',
-    borderRadius: 16,
-    maxWidth: 900,
-    width: '100%',
-    maxHeight: '90vh',
-    display: 'flex',
-    flexDirection: 'column',
-    boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
-  },
-  modalHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: '20px 24px',
-    borderBottom: '2px solid #f0f2f5',
-  },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: 700,
-    color: '#1a2332',
-    margin: 0,
-  },
-  closeBtn: {
-    width: 36,
-    height: 36,
-    border: 'none',
-    background: '#f0f2f5',
-    borderRadius: '50%',
-    fontSize: 24,
-    cursor: 'pointer',
-    color: '#6c7a8d',
-    transition: 'all 0.2s',
-  },
-  progressBar: {
-    height: 4,
-    background: '#e8edf4',
-    position: 'relative',
-  },
-  progressFill: {
-    height: '100%',
-    background: '#4a6cf7',
-    transition: 'width 0.5s ease',
-  },
-  tabs: {
-    display: 'flex',
-    gap: 0,
-    padding: '0 24px',
-    borderBottom: '2px solid #f0f2f5',
-    background: '#fafbfc',
-    overflowX: 'auto',
-  },
-  tab: {
-    padding: '12px 20px',
-    border: 'none',
-    background: 'transparent',
-    fontSize: 13,
-    fontWeight: 600,
-    color: '#6c7a8d',
-    cursor: 'pointer',
-    borderBottom: '3px solid transparent',
-    marginBottom: -2,
-    transition: 'all 0.2s',
-    whiteSpace: 'nowrap',
-  },
-  activeTab: {
-    color: '#4a6cf7',
-    borderBottomColor: '#4a6cf7',
-  },
-  completedTab: {
-    color: '#10b981',
-  },
-  modalBody: {
-    padding: '24px',
-    overflow: 'auto',
-    flex: 1,
-  },
-  tabContent: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 16,
-  },
-  formRow: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: 16,
-  },
-  formGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 4,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: '#1a2332',
-  },
-  input: {
-    padding: '10px 14px',
-    border: '2px solid #e8edf4',
-    borderRadius: 8,
-    fontSize: 14,
-    outline: 'none',
-    transition: 'border 0.2s',
-    background: '#fff',
-  },
-  select: {
-    padding: '10px 14px',
-    border: '2px solid #e8edf4',
-    borderRadius: 8,
-    fontSize: 14,
-    outline: 'none',
-    background: '#fff',
-    cursor: 'pointer',
-  },
-  textarea: {
-    padding: '10px 14px',
-    border: '2px solid #e8edf4',
-    borderRadius: 8,
-    fontSize: 14,
-    outline: 'none',
-    fontFamily: 'inherit',
-    resize: 'vertical',
-    background: '#fff',
-  },
-  hint: {
-    fontSize: 12,
-    color: '#a0aec0',
-  },
-  checkboxLabel: {
-    fontSize: 14,
-    fontWeight: 500,
-    color: '#1a2332',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    cursor: 'pointer',
-  },
-  checkboxLabelSmall: {
-    fontSize: 12,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    cursor: 'pointer',
-    color: '#4a5a6a',
-  },
-  highlightsContainer: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-  },
-  highlightInput: {
-    display: 'flex',
-    gap: 8,
-  },
-  addBtn: {
-    padding: '10px 20px',
-    background: '#4a6cf7',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    cursor: 'pointer',
-    fontWeight: 600,
-  },
-  highlightsList: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  highlightTag: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 6,
-    padding: '4px 12px',
-    background: '#f0f4ff',
-    color: '#4a6cf7',
-    borderRadius: 12,
-    fontSize: 13,
-  },
-  removeBtn: {
-    background: 'none',
-    border: 'none',
-    color: '#a0aec0',
-    cursor: 'pointer',
-    fontSize: 16,
-    padding: '0 2px',
-  },
-  mediaGrid: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: 16,
-  },
-  fileGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 4,
-  },
-  fileInput: {
-    padding: '10px',
-    border: '2px dashed #e8edf4',
-    borderRadius: 8,
-    cursor: 'pointer',
-  },
-  fileName: {
-    fontSize: 12,
-    color: '#10b981',
-  },
-  addModuleBtn: {
-    padding: '12px 24px',
-    background: '#4a6cf7',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    cursor: 'pointer',
-    fontWeight: 600,
-    fontSize: 14,
-    width: 'fit-content',
-  },
-  emptyModules: {
-    color: '#a0aec0',
-    textAlign: 'center',
-    padding: 20,
-  },
-  moduleCard: {
-    border: '2px solid #e8edf4',
-    borderRadius: 12,
-    overflow: 'hidden',
-    background: '#fafbfc',
-  },
-  moduleHeader: {
-    padding: '16px',
-    background: '#fff',
-    borderBottom: '1px solid #e8edf4',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  moduleTitle: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-    flex: 1,
-  },
-  moduleNumber: {
-    fontSize: 13,
-    fontWeight: 700,
-    color: '#4a6cf7',
-  },
-  moduleInput: {
-    padding: '6px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 14,
-    flex: 1,
-    minWidth: 120,
-  },
-  moduleDuration: {
-    padding: '6px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 13,
-    width: 80,
-  },
-  specializationLabel: {
-    fontSize: 12,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 4,
-    cursor: 'pointer',
-  },
-  moduleActions: {
-    display: 'flex',
-    gap: 6,
-  },
-  addTopicBtn: {
-    padding: '6px 14px',
-    background: '#10b981',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 6,
-    cursor: 'pointer',
-    fontSize: 12,
-    fontWeight: 600,
-  },
-  removeModuleBtn: {
-    padding: '6px 14px',
-    background: 'transparent',
-    color: '#e53e3e',
-    border: '1px solid #fde8e8',
-    borderRadius: 6,
-    cursor: 'pointer',
-    fontSize: 12,
-  },
-  topicsContainer: {
-    padding: '12px 16px',
-  },
-  topicCard: {
-    background: '#fff',
-    border: '1px solid #e8edf4',
-    borderRadius: 8,
-    padding: '12px 16px',
-    marginBottom: 8,
-  },
-  topicHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  topicInput: {
-    padding: '6px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 14,
-    flex: 1,
-    minWidth: 120,
-  },
-  topicActions: {
-    display: 'flex',
-    gap: 8,
-    alignItems: 'center',
-  },
-  topicTextarea: {
-    padding: '8px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 13,
-    width: '100%',
-    marginTop: 8,
-    fontFamily: 'inherit',
-    resize: 'vertical',
-  },
-  removeTopicBtn: {
-    background: 'none',
-    border: 'none',
-    color: '#a0aec0',
-    fontSize: 18,
-    cursor: 'pointer',
-    padding: '0 4px',
-  },
-  meetFields: {
-    display: 'flex',
-    gap: 8,
-    marginTop: 8,
-    flexWrap: 'wrap',
-    alignItems: 'center',
-  },
-  meetInput: {
-    padding: '6px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 13,
-  },
-  meetDurationInput: {
-    padding: '6px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 13,
-    width: 100,
-  },
-  meetLink: {
-    color: '#10b981',
-    fontSize: 13,
-    textDecoration: 'none',
-    padding: '4px 12px',
-    background: '#d4edda',
-    borderRadius: 6,
-    fontWeight: 600,
-  },
-  meetPending: {
-    fontSize: 12,
-    color: '#f59e0b',
-  },
-  topicVideo: {
-    marginTop: 8,
-  },
-  videoLabel: {
-    fontSize: 12,
-    color: '#4a6cf7',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 8,
-    cursor: 'pointer',
-    fontWeight: 600,
-  },
-  videoInput: {
-    display: 'none',
-  },
-  videoUploaded: {
-    fontSize: 12,
-    color: '#10b981',
-    marginLeft: 8,
-  },
-  addFaqBtn: {
-    padding: '10px 20px',
-    background: '#4a6cf7',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    cursor: 'pointer',
-    fontWeight: 600,
-    fontSize: 14,
-    width: 'fit-content',
-  },
-  emptyFaqs: {
-    color: '#a0aec0',
-    textAlign: 'center',
-    padding: 20,
-  },
-  faqCard: {
-    background: '#fafbfc',
-    border: '1px solid #e8edf4',
-    borderRadius: 8,
-    padding: '12px 16px',
-  },
-  faqRow: {
-    display: 'flex',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  faqInput: {
-    padding: '8px 12px',
-    border: '1px solid #e8edf4',
-    borderRadius: 6,
-    fontSize: 13,
-    flex: 1,
-    minWidth: 120,
-  },
-  removeFaqBtn: {
-    background: 'none',
-    border: 'none',
-    color: '#a0aec0',
-    fontSize: 18,
-    cursor: 'pointer',
-    padding: '0 8px',
-  },
-  modalFooter: {
-    padding: '16px 24px',
-    borderTop: '2px solid #f0f2f5',
-    display: 'flex',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  navButtons: {
-    display: 'flex',
-    gap: 12,
-  },
-  cancelBtn: {
-    padding: '10px 24px',
-    background: 'transparent',
-    border: '2px solid #e8edf4',
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-    color: '#6c7a8d',
-  },
-  prevBtn: {
-    padding: '10px 24px',
-    background: '#f0f2f5',
-    border: 'none',
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-    color: '#1a2332',
-  },
-  nextBtn: {
-    padding: '10px 28px',
-    background: '#4a6cf7',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
-  submitBtn: {
-    padding: '10px 28px',
-    background: '#10b981',
-    color: '#fff',
-    border: 'none',
-    borderRadius: 8,
-    fontSize: 14,
-    fontWeight: 600,
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  },
 };
 
 export default CreateCourse;

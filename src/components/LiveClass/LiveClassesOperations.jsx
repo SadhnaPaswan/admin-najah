@@ -1,4 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  CheckCircleIcon,
+  ClockIcon,
+  RadioIcon,
+  StatCard,
+  VideoIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -160,10 +167,10 @@ export default function LiveClassesOperations() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard label="Total" value={stats.total} color="#3498db" icon="📚" />
-        <StatCard label="Upcoming" value={stats.upcoming} color="#f39c12" icon="⏰" />
-        <StatCard label="Live" value={stats.live} color="#e74c3c" icon="🔴" />
-        <StatCard label="Completed" value={stats.completed} color="#2ecc71" icon="✅" />
+        <StatCard label="Total" value={stats.total} color="#3498db" icon={<VideoIcon size={18} />} />
+        <StatCard label="Upcoming" value={stats.upcoming} color="#f39c12" icon={<ClockIcon size={18} />} />
+        <StatCard label="Live" value={stats.live} color="#e74c3c" icon={<RadioIcon size={18} />} />
+        <StatCard label="Completed" value={stats.completed} color="#2ecc71" icon={<CheckCircleIcon size={18} />} />
       </div>
 
       {/* Search */}
@@ -336,19 +343,6 @@ export default function LiveClassesOperations() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
     </div>
   );
 }

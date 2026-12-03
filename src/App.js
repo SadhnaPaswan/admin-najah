@@ -7,18 +7,27 @@ import CategoryManager from "./pages/CategoryManager";
 import CreateCourse from "./pages/CreateCourse";
 import SectionManager from "./pages/SectionManager";
 import AnnouncementOperations from "./components/Announcement/AnnouncementOperations";
+import { clearAuthStorage, isTokenValid } from "./utils/auth";
 
-const isLoggedIn = () => !!localStorage.getItem("token");
-
-// Blocks access to admin pages if there's no token — bounces to login.
+// Blocks access to admin pages if there's no valid token — clears stale storage and bounces to login.
 function ProtectedRoute({ children }) {
-  return isLoggedIn() ? children : <Navigate to="/" replace />;
+  if (!isTokenValid()) {
+    clearAuthStorage();
+    return <Navigate to="/" replace />;
+  }
+  return children;
 }
 
-// Blocks access to the login page if already logged in — bounces to admin,
+// Blocks access to the login page if already logged in with a valid token — bounces to admin,
 // and `replace` means the login page never sits in history to "go back" to.
 function PublicRoute({ children }) {
-  return isLoggedIn() ? <Navigate to="/admin" replace /> : children;
+  if (!isTokenValid()) {
+    if (localStorage.length > 0 || sessionStorage.length > 0) {
+      clearAuthStorage();
+    }
+    return children;
+  }
+  return <Navigate to="/admin" replace />;
 }
 
 function App() {
@@ -48,6 +57,8 @@ function App() {
           <Route path="sections" element={<SectionManager />} />
           <Route path="announcements" element={<AnnouncementOperations />} />
         </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   );

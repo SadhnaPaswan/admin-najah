@@ -1,4 +1,5 @@
 import SystemConfigPage from "./SystemConfigPage";
+import { KeyShieldIcon } from "../icons/AdminIcons";
 
 const FIELDS = [
   {
@@ -33,10 +34,10 @@ export default function TwoFactorKeys() {
   return (
     <SystemConfigPage
       title="2Factor Keys"
-      subtitle="Update the SMS/OTP gateway credentials used for teacher and student OTP login."
-      icon="📲"
+      subtitle="Update the SMS and OTP gateway credentials used for teacher and student verification."
+      icon={<KeyShieldIcon size={20} />}
       fields={FIELDS}
-      note="These 2Factor credentials are saved in the system configuration document in MongoDB. The backend uses the new API key immediately for all OTP requests."
+      note="These 2Factor credentials are saved securely in system configuration and apply immediately to all OTP requests."
     />
   );
 }

@@ -1,6 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  BanIcon,
+  CalendarIcon,
+  CalendarOffIcon,
+  CheckCircleIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  CloseIcon,
+  GraduationCapIcon,
+  RefreshIcon,
+  XCircleIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function AdminDashboard() {
   const [attendanceStats, setAttendanceStats] = useState(null);
@@ -12,52 +26,98 @@ export default function AdminDashboard() {
   // Clicked leave (from latestLeaves) shown in a modal
   const [selectedLeave, setSelectedLeave] = useState(null);
 
-  const getToken = () => localStorage.getItem("token");
+  const getToken = () => localStorage.getItem("token")?.trim() || "";
 
-  const authHeaders = () => ({
-    Authorization: `Bearer ${getToken()}`,
-  });
+  const authHeaders = () => {
+    const token = getToken();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  };
 
-  const fetchDashboards = async () => {
+  const fetchJsonWithRetry = async (url, retries = 1) => {
+    let lastError;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(url, {
+          method: "GET",
+          headers: authHeaders(),
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        const data = await res.json().catch(() => ({}));
+        return { res, data };
+      } catch (err) {
+        clearTimeout(timeoutId);
+        lastError = err;
+        if (attempt < retries) {
+          await sleep(600);
+        }
+      }
+    }
+    throw lastError;
+  };
+
+  const fetchDashboards = useCallback(async () => {
     setIsLoading(true);
     setError("");
 
-    try {
-      const [attendanceRes, leaveRes] = await Promise.all([
-        fetch(`${API_BASE}/api/teacher/attendancee/admin/dashboard`, {
-          method: "GET",
-          headers: authHeaders(),
-        }),
-        fetch(`${API_BASE}/api/teacher/leave/dashboard`, {
-          method: "GET",
-          headers: authHeaders(),
-        }),
-      ]);
+    const [attendanceOutcome, leaveOutcome] = await Promise.allSettled([
+      fetchJsonWithRetry(`${API_BASE}/api/teacher/attendancee/admin/dashboard`),
+      fetchJsonWithRetry(`${API_BASE}/api/teacher/leave/dashboard`),
+    ]);
 
-      const attendanceData = await attendanceRes.json();
-      const leaveData = await leaveRes.json();
+    const errors = [];
 
-      if (attendanceRes.ok && attendanceData.success !== false) {
-        setAttendanceStats(attendanceData.dashboard || null);
+    if (attendanceOutcome.status === "fulfilled") {
+      const { res, data } = attendanceOutcome.value;
+      if (res.ok && data.success !== false) {
+        setAttendanceStats(data.dashboard || null);
       } else {
-        setError(attendanceData.message || "Failed to load attendance dashboard");
+        errors.push(data.message || `Attendance error (${res.status})`);
       }
-
-      if (leaveRes.ok && leaveData.success !== false) {
-        setLeaveStats(leaveData.dashboard || null);
-      } else {
-        setError((prev) => prev || leaveData.message || "Failed to load leave dashboard");
-      }
-    } catch (e) {
-      setError(e.message || "Something went wrong");
-    } finally {
-      setIsLoading(false);
+    } else {
+      const reason = attendanceOutcome.reason;
+      errors.push(
+        reason?.name === "AbortError"
+          ? "Attendance request timed out"
+          : "Unable to connect to attendance server"
+      );
     }
-  };
+
+    if (leaveOutcome.status === "fulfilled") {
+      const { res, data } = leaveOutcome.value;
+      if (res.ok && data.success !== false) {
+        setLeaveStats(data.dashboard || null);
+      } else {
+        errors.push(data.message || `Leave error (${res.status})`);
+      }
+    } else {
+      const reason = leaveOutcome.reason;
+      errors.push(
+        reason?.name === "AbortError"
+          ? "Leave request timed out"
+          : "Unable to connect to leave server"
+      );
+    }
+
+    if (errors.length > 0) {
+      setError(
+        errors.length === 2 &&
+          errors[0].startsWith("Unable to connect") &&
+          errors[1].startsWith("Unable to connect")
+          ? "Unable to connect to the server. Please check your internet connection and try again."
+          : errors.join(" · ")
+      );
+    }
+
+    setIsLoading(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     fetchDashboards();
-  }, []);
+  }, [fetchDashboards]);
 
   // ---------------- HELPERS ----------------
 
@@ -111,15 +171,23 @@ export default function AdminDashboard() {
         </div>
         <button
           onClick={fetchDashboards}
-          className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm"
+          disabled={isLoading}
+          className="bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-medium px-3.5 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm disabled:opacity-60"
         >
-          ↻ Refresh
+          <RefreshIcon size={15} />
+          <span>{isLoading ? "Refreshing..." : "Refresh"}</span>
         </button>
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-          {error}
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex items-center justify-between gap-3 flex-wrap">
+          <span>{error}</span>
+          <button
+            onClick={fetchDashboards}
+            className="bg-white border border-red-200 hover:bg-red-100 text-red-700 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -141,37 +209,37 @@ export default function AdminDashboard() {
                 label="Total Teachers"
                 value={attendanceStats?.totalTeachers}
                 color="#3498db"
-                icon="👨‍🏫"
+                icon={<GraduationCapIcon size={18} />}
               />
               <StatCard
                 label="Total Attendance"
                 value={attendanceStats?.totalAttendance}
                 color="#8e44ad"
-                icon="🗓️"
+                icon={<CalendarIcon size={18} />}
               />
               <StatCard
                 label="Present"
                 value={attendanceStats?.present}
                 color="#2ecc71"
-                icon="✅"
+                icon={<CheckCircleIcon size={18} />}
               />
               <StatCard
                 label="Half Day"
                 value={attendanceStats?.halfDay}
                 color="#f39c12"
-                icon="⏳"
+                icon={<ClockIcon size={18} />}
               />
               <StatCard
                 label="Absent"
                 value={attendanceStats?.absent}
                 color="#e74c3c"
-                icon="❌"
+                icon={<XCircleIcon size={18} />}
               />
               <StatCard
                 label="Leave"
                 value={attendanceStats?.leave}
                 color="#6b7280"
-                icon="🌴"
+                icon={<CalendarOffIcon size={18} />}
               />
             </div>
           </section>
@@ -186,31 +254,31 @@ export default function AdminDashboard() {
                 label="Total Leaves"
                 value={leaveStats?.totalLeaves}
                 color="#3498db"
-                icon="🗒️"
+                icon={<ClipboardListIcon size={18} />}
               />
               <StatCard
                 label="Pending"
                 value={leaveStats?.pending}
                 color="#f39c12"
-                icon="⏳"
+                icon={<ClockIcon size={18} />}
               />
               <StatCard
                 label="Approved"
                 value={leaveStats?.approved}
                 color="#2ecc71"
-                icon="✅"
+                icon={<CheckCircleIcon size={18} />}
               />
               <StatCard
                 label="Rejected"
                 value={leaveStats?.rejected}
                 color="#e74c3c"
-                icon="❌"
+                icon={<XCircleIcon size={18} />}
               />
               <StatCard
                 label="Cancelled"
                 value={leaveStats?.cancelled}
                 color="#6b7280"
-                icon="🚫"
+                icon={<BanIcon size={18} />}
               />
             </div>
           </section>
@@ -265,9 +333,10 @@ export default function AdminDashboard() {
               <h2 className="text-lg font-bold text-gray-800">Leave Details</h2>
               <button
                 onClick={() => setSelectedLeave(null)}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"
+                aria-label="Close modal"
               >
-                ✕
+                <CloseIcon size={17} />
               </button>
             </div>
 
@@ -371,14 +440,19 @@ function DetailRow({ label, value, valueNode }) {
 function StatCard({ label, value, color, icon }) {
   return (
     <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
+      className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col items-center text-center"
+      style={{ borderTop: `3px solid ${color}` }}
     >
-      <span className="text-2xl block mb-1">{icon}</span>
+      <span
+        className="w-9 h-9 rounded-lg flex items-center justify-center mb-2.5"
+        style={{ backgroundColor: `${color}15`, color }}
+      >
+        {icon}
+      </span>
       <h3 className="text-2xl font-bold text-gray-800">
         {typeof value === "number" ? value : "—"}
       </h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
+      <p className="text-xs text-gray-500 font-medium mt-0.5">{label}</p>
     </div>
   );
 }

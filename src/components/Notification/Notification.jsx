@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { BellIcon } from "../icons/AdminIcons";
 
 // ==========================================================
 // API
@@ -871,8 +872,8 @@ export default function CreateNotification() {
 
                         <div className="text-center py-16">
 
-                            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500 text-xl">
-                                🔔
+                            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+                                <BellIcon size={20} />
                             </div>
 
                             <h3 className="text-sm font-semibold text-gray-900">

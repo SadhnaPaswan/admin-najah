@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import {
+  CheckCircleIcon,
+  CloseIcon,
+  EditIcon,
+  FolderIcon,
+  PlusIcon,
+  TrashIcon,
+} from "../components/icons/AdminIcons";
 
 const CategoryManager = () => {
   const [categories, setCategories] = useState([]); // nested tree (from /categories/tree)
@@ -140,7 +148,7 @@ const CategoryManager = () => {
   const handleDelete = async (id, categoryName) => {
     if (
       !window.confirm(
-        `⚠️ Delete "${categoryName}" and ALL its subcategories?\n\nThis action cannot be undone!`
+        `Delete "${categoryName}" and all its subcategories?\n\nThis action cannot be undone.`
       )
     )
       return;
@@ -254,13 +262,13 @@ const CategoryManager = () => {
               style={styles.editBtn}
               disabled={isEditing}
             >
-              ✏️ Edit
+              <EditIcon size={13} /> Edit
             </button>
             <button
               onClick={() => handleDelete(category._id, category.name)}
               style={styles.deleteBtn}
             >
-              🗑️ Delete
+              <TrashIcon size={13} /> Delete
             </button>
           </div>
         </div>
@@ -269,9 +277,9 @@ const CategoryManager = () => {
         {showAddForm && (
           <div style={{ ...styles.addSubCard, marginLeft: level * 28 + 40 }}>
             <div style={styles.addSubHeader}>
-              <span>➕ Add Subcategory to "{category.name}"</span>
-              <button onClick={() => setShowAddSubcategory(null)} style={styles.closeBtn}>
-                ✕
+              <span>Add Subcategory to "{category.name}"</span>
+              <button onClick={() => setShowAddSubcategory(null)} style={styles.closeBtn} aria-label="Close">
+                <CloseIcon size={14} />
               </button>
             </div>
             <form onSubmit={(e) => handleAdd(e, category._id)} style={styles.addSubForm}>
@@ -300,7 +308,7 @@ const CategoryManager = () => {
         {/* Edit Form (inline) */}
         {isEditing && (
           <div style={{ ...styles.editCard, marginLeft: level * 28 + 40 }}>
-            <div style={styles.editHeader}>✏️ Editing "{category.name}"</div>
+            <div style={styles.editHeader}>Editing "{category.name}"</div>
             <form onSubmit={handleUpdate} style={styles.editForm}>
               <input
                 type="text"
@@ -314,7 +322,7 @@ const CategoryManager = () => {
                 onChange={(e) => setEditParent(e.target.value)}
                 style={styles.select}
               >
-                <option value="">📁 Root Category</option>
+                <option value="">Root Category</option>
                 {getParentOptions(category._id).map((option) => (
                   <option key={option._id} value={option._id}>
                     {option.displayName}
@@ -323,7 +331,7 @@ const CategoryManager = () => {
               </select>
               <div style={styles.editActions}>
                 <button type="submit" style={styles.updateBtn}>
-                  💾 Update
+                  <CheckCircleIcon size={14} /> Update
                 </button>
                 <button type="button" style={styles.cancelBtn} onClick={cancelEdit}>
                   Cancel
@@ -362,8 +370,8 @@ const CategoryManager = () => {
             <h2 style={styles.title}>Category Manager</h2>
           </div>
           <div style={styles.headerStats}>
-            <span style={styles.badge}>📁 {flatCategories.length} total</span>
-            <span style={styles.badge}>📊 {categories.length} root</span>
+            <span style={styles.badge}>{flatCategories.length} total</span>
+            <span style={styles.badge}>{categories.length} root</span>
           </div>
         </div>
 
@@ -379,7 +387,7 @@ const CategoryManager = () => {
               style={styles.input}
             />
             <button type="submit" style={styles.addBtn}>
-              ➕ Add Root Category
+              <PlusIcon size={15} /> Add Root Category
             </button>
           </form>
         </div>
@@ -400,7 +408,7 @@ const CategoryManager = () => {
               onChange={(e) => setSelectedParent(e.target.value)}
               style={styles.select}
             >
-              <option value="">📁 Select Parent (Root)</option>
+              <option value="">Select Parent (Root)</option>
               {getParentOptions().map((cat) => (
                 <option key={cat._id} value={cat._id}>
                   {cat.displayName}
@@ -408,16 +416,16 @@ const CategoryManager = () => {
               ))}
             </select>
             <button type="submit" style={styles.addBtn}>
-              ➕ Add Category
+              <PlusIcon size={15} /> Add Category
             </button>
           </form>
         </div>
 
-        {loading && <p style={styles.loading}>⏳ Loading categories...</p>}
+        {loading && <p style={styles.loading}>Loading categories...</p>}
 
         {/* Legend */}
         <div style={styles.legend}>
-          <span>🔵 Level indicators:</span>
+          <span>Level indicators:</span>
           {[0, 1, 2, 3].map((level) => (
             <span
               key={level}
@@ -439,13 +447,15 @@ const CategoryManager = () => {
         {/* Category Tree */}
         <div style={styles.treeContainer}>
           <div style={styles.treeHeader}>
-            <span>📋 Category Hierarchy</span>
-            <span style={styles.treeHint}>Click ▶ to expand subcategories</span>
+            <span>Category Hierarchy</span>
+            <span style={styles.treeHint}>Click expand arrow to view subcategories</span>
           </div>
 
           {categories.length === 0 ? (
             <div style={styles.empty}>
-              <div style={styles.emptyIcon}>📭</div>
+              <div style={styles.emptyIcon}>
+                <FolderIcon size={28} />
+              </div>
               <p>No categories found</p>
               <p style={styles.emptySub}>Start by adding a root category above</p>
             </div>

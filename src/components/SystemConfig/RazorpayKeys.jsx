@@ -1,4 +1,5 @@
 import SystemConfigPage from "./SystemConfigPage";
+import { CreditCardIcon } from "../icons/AdminIcons";
 
 const FIELDS = [
   {
@@ -29,9 +30,9 @@ export default function RazorpayKeys() {
     <SystemConfigPage
       title="Razorpay Keys"
       subtitle="Update the Razorpay API credentials used for payments, orders, and signature verification."
-      icon="💳"
+      icon={<CreditCardIcon size={20} />}
       fields={FIELDS}
-      note="These Razorpay credentials are saved in the system configuration document in MongoDB. The backend picks up the new keys immediately without a restart."
+      note="These Razorpay credentials are saved securely in system configuration and take effect immediately without a server restart."
     />
   );
 }

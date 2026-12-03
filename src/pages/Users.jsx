@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import { MessageSquareIcon, UsersIcon } from "../components/icons/AdminIcons";
 
 const API_BASE_URL = "https://server.najahacademy.in/api";
 
@@ -366,8 +367,8 @@ const HelpSupport = () => {
                             </div>
                         ) : filteredStudents.length === 0 ? (
                             <div className="flex h-full flex-col items-center justify-center px-5 text-center">
-                                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl">
-                                    👥
+                                <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                                    <UsersIcon size={24} />
                                 </div>
                                 <h3 className="font-semibold text-slate-700">
                                     No students found
@@ -458,8 +459,8 @@ const HelpSupport = () => {
                 <div className="flex min-w-0 flex-1 flex-col bg-slate-50">
                     {!selectedStudent ? (
                         <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-                            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-4xl">
-                                💬
+                            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                                <MessageSquareIcon size={32} />
                             </div>
                             <h2 className="text-xl font-bold text-slate-800">
                                 Select a Student
@@ -517,8 +518,8 @@ const HelpSupport = () => {
                                     </div>
                                 ) : messages.length === 0 ? (
                                     <div className="flex h-full flex-col items-center justify-center text-center">
-                                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white text-2xl shadow-sm">
-                                            💬
+                                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm">
+                                            <MessageSquareIcon size={26} />
                                         </div>
                                         <h3 className="font-semibold text-slate-700">
                                             No messages

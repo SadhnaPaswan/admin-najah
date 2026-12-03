@@ -293,11 +293,11 @@ const SectionCard = ({
             {section.isActive === false && <span className="inactive-badge">Inactive</span>}
           </span>
           <div className="course-badges">
-            {categoryName && <span className="sec-course sec-category">🏷️ {categoryName}</span>}
+            {categoryName && <span className="sec-course sec-category">{categoryName}</span>}
             {coursesArray.length > 0 ? (
               coursesArray.map((c) => (
                 <span key={c._id || c} className="sec-course">
-                  📚 {c.title || "Unknown"}
+                  {c.title || "Unknown"}
                 </span>
               ))
             ) : (
@@ -1041,8 +1041,8 @@ const SectionManager = () => {
       <div className="sm-wrapper">
         <div className="sm-header">
           <div>
-            <h1>📚 Section Manager</h1>
-            <p>Drag, or use the arrows, to reorder • Edit to rename • Multiple courses per section</p>
+            <h1>Sections</h1>
+            <p>Drag or use the arrows to reorder, edit to rename, and assign courses per section.</p>
           </div>
           <span className="count-pill">
             {sections.length} section{sections.length !== 1 ? "s" : ""}
@@ -1060,7 +1060,7 @@ const SectionManager = () => {
         </div>
 
         <div className="add-form-box">
-          <label>➕ Add New Section</label>
+          <label>Add New Section</label>
           <form className="sm-form" onSubmit={handleAdd}>
             <input
               className="sm-input"
@@ -1096,7 +1096,7 @@ const SectionManager = () => {
                 .filter((c) => addCourseIds.includes(c._id))
                 .map((c) => (
                   <span key={c._id} className="selected-pill">
-                    📚 {c.title}
+                    {c.title}
                     <span
                       className="pill-remove"
                       onClick={() => setAddCourseIds(addCourseIds.filter((id) => id !== c._id))}
@@ -1171,7 +1171,7 @@ const SectionManager = () => {
                     <span className="sec-title">{activeSection.title}</span>
                     <div className="course-badges">
                       {(activeSection.courses || []).map((c) => (
-                        <span key={c._id} className="sec-course">📚 {c.title}</span>
+                        <span key={c._id} className="sec-course">{c.title}</span>
                       ))}
                     </div>
                   </div>

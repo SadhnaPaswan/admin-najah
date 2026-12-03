@@ -1,4 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  CheckCircleIcon,
+  IndianRupeeIcon,
+  ReceiptIcon,
+  StatCard,
+  UnlockIcon,
+  XCircleIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -163,15 +171,15 @@ export default function PaymentHistoryOperations() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <StatCard label="Total" value={stats.total} color="#3498db" icon="🧾" />
-        <StatCard label="Paid" value={stats.paid} color="#2ecc71" icon="✅" />
-        <StatCard label="Failed" value={stats.failed} color="#e74c3c" icon="❌" />
-        <StatCard label="Active Subs" value={stats.active} color="#f39c12" icon="🔓" />
+        <StatCard label="Total" value={stats.total} color="#3498db" icon={<ReceiptIcon size={18} />} />
+        <StatCard label="Paid" value={stats.paid} color="#2ecc71" icon={<CheckCircleIcon size={18} />} />
+        <StatCard label="Failed" value={stats.failed} color="#e74c3c" icon={<XCircleIcon size={18} />} />
+        <StatCard label="Active Subs" value={stats.active} color="#f39c12" icon={<UnlockIcon size={18} />} />
         <StatCard
           label="Total Revenue"
           value={`₹${totalAmount}`}
           color="#9b59b6"
-          icon="💰"
+          icon={<IndianRupeeIcon size={18} />}
         />
       </div>
 
@@ -334,19 +342,6 @@ export default function PaymentHistoryOperations() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
     </div>
   );
 }

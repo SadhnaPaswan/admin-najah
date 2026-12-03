@@ -3,6 +3,7 @@ import {
   getSystemConfig,
   updateSystemConfig,
 } from "../../services/systemConfigApi";
+import { CheckCircleIcon, LockIcon } from "../icons/AdminIcons";
 
 const emptyValues = (fields) =>
   fields.reduce((acc, field) => {
@@ -119,18 +120,15 @@ export default function SystemConfigPage({
               <p style={styles.subtitle}>{subtitle}</p>
             </div>
           </div>
-
-          <span style={styles.dbBadge}>
-            <span style={styles.dbDot} />
-            MongoDB
-          </span>
         </div>
 
         <div style={styles.noteBox}>
-          <span style={styles.noteIcon}>🔐</span>
+          <span style={styles.noteIcon}>
+            <LockIcon size={16} />
+          </span>
           <p style={styles.noteText}>
             {note ||
-              "These credentials are saved in the system configuration document in MongoDB and used by the backend immediately."}
+              "These credentials are saved securely in the system configuration and take effect immediately."}
           </p>
         </div>
 
@@ -190,7 +188,9 @@ export default function SystemConfigPage({
 
             {success && (
               <div style={styles.successBox}>
-                <span style={styles.successIcon}>✓</span>
+                <span style={styles.successIcon}>
+                  <CheckCircleIcon size={16} />
+                </span>
                 {success}
               </div>
             )}

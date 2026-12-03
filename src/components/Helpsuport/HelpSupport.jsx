@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { MessageSquareIcon, UsersIcon } from "../icons/AdminIcons";
 
 const API_BASE_URL = "https://server.najahacademy.in/api";
 
@@ -263,10 +264,10 @@ const HelpSupport = ({ students = [] }) => {
                                         justify-center
                                         rounded-full
                                         bg-slate-100
-                                        text-2xl
+                                        text-slate-500
                                     "
                                 >
-                                    👥
+                                    <UsersIcon size={24} />
                                 </div>
 
                                 <h3 className="font-semibold text-slate-700">
@@ -419,10 +420,10 @@ const HelpSupport = ({ students = [] }) => {
                                     justify-center
                                     rounded-full
                                     bg-indigo-100
-                                    text-4xl
+                                    text-indigo-600
                                 "
                             >
-                                💬
+                                <MessageSquareIcon size={32} />
                             </div>
 
                             <h2 className="text-xl font-bold text-slate-800">
@@ -575,11 +576,11 @@ const HelpSupport = ({ students = [] }) => {
                                                 justify-center
                                                 rounded-full
                                                 bg-white
-                                                text-2xl
+                                                text-slate-400
                                                 shadow-sm
                                             "
                                         >
-                                            💬
+                                            <MessageSquareIcon size={26} />
                                         </div>
 
                                         <h3 className="font-semibold text-slate-700">

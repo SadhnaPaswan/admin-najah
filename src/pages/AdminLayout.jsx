@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  clearAuthAndRedirect,
+  clearAuthStorage,
+  getTokenExpirationMs,
+  isTokenValid,
+} from "../utils/auth";
 import Users from "./Users";
 import CategoryManager from "./CategoryManager";
 import CreateCourse from "./CreateCourse";
@@ -25,6 +31,31 @@ import PolicyOperations from "../components/PrivacyPolicy/PolicyOperations";
 import ContactInfoOperations from "../components/ContactInfo/ContactInfoOperations";
 import NotificationsOperations from "../components/Pushnotification/pushnotification";
 import AnnouncementOperations from "../components/Announcement/AnnouncementOperations";
+import {
+  BellIcon,
+  ChevronDownIcon,
+  ClipboardListIcon,
+  CloseIcon,
+  CoursesIcon,
+  CreditCardIcon,
+  DashboardIcon,
+  FolderIcon,
+  GraduationCapIcon,
+  HelpCircleIcon,
+  ImageIcon,
+  KeyShieldIcon,
+  LayersIcon,
+  LockIcon,
+  LogOutIcon,
+  MegaphoneIcon,
+  PhoneIcon,
+  PlusSquareIcon,
+  SendIcon,
+  UsersIcon,
+  VideoIcon,
+  WalletIcon,
+  WrenchIcon,
+} from "../components/icons/AdminIcons";
 
 // Placeholder components for nested sub-items.
 // Replace these with real imports once you build the actual pages,
@@ -44,8 +75,46 @@ const AdminLayout = () => {
   const [expandedMenu, setExpandedMenu] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) navigate("/");
+    const MAX_TIMEOUT_MS = 2147483647;
+    let expiryTimerId = null;
+
+    const verifyTokenOrRedirect = () => {
+      if (!isTokenValid()) {
+        clearAuthAndRedirect();
+        return false;
+      }
+      return true;
+    };
+
+    const scheduleExpiryCheck = () => {
+      if (expiryTimerId) {
+        clearTimeout(expiryTimerId);
+        expiryTimerId = null;
+      }
+
+      if (!verifyTokenOrRedirect()) return;
+
+      const expMs = getTokenExpirationMs();
+      if (expMs === null) return;
+
+      const remainingMs = expMs - Date.now();
+      if (remainingMs <= 0) {
+        clearAuthAndRedirect();
+        return;
+      }
+
+      // Clamp to 32-bit signed int max so multi-day tokens (e.g. 1 week) don't overflow setTimeout
+      expiryTimerId = setTimeout(scheduleExpiryCheck, Math.min(remainingMs, MAX_TIMEOUT_MS));
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "hidden") return;
+      verifyTokenOrRedirect();
+    };
+
+    const handleStorageChange = () => {
+      verifyTokenOrRedirect();
+    };
 
     const handleResize = () => {
       const mobile = window.innerWidth <= 768;
@@ -54,71 +123,66 @@ const AdminLayout = () => {
       else setSidebarOpen(true);
     };
 
+    scheduleExpiryCheck();
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+    window.addEventListener("storage", handleStorageChange);
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      if (expiryTimerId) clearTimeout(expiryTimerId);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
+      window.removeEventListener("storage", handleStorageChange);
+      window.removeEventListener("resize", handleResize);
+    };
   }, [navigate]);
 
 
-  useEffect(() => {
-  const handleResize = () => setIsMobile(window.innerWidth <= 768);
-  window.addEventListener("resize", handleResize);
-  return () => window.removeEventListener("resize", handleResize);
-}, []);
-
   const handleLogout = () => {
-    localStorage.clear(); // or localStorage.removeItem("token") if you keep other keys
+    clearAuthStorage();
     navigate("/", { replace: true }); // replace so logout can't be undone with back button
   };
 
   const navItems = [
-    { label: "Dashboard", icon: "📊", color: "#f39c12" },
-    { label: "Courses", icon: "📚", color: "#3498db" },
-    { label: "Announcements", icon: "📢", color: "#e74c3c" },
-    { label: "Maintenance", icon: "🔧", color: "#3498db" },
-    { label: "Razorpay Keys", icon: "💳", color: "#e67e22" },
-    { label: "2Factor Keys", icon: "📲", color: "#e67e22" },
-    { label: "Notifications", icon: "👨‍🏫", color: "#e67e22" },
-    { label: "Users", icon: "👥", color: "#2ecc71" },
-    { label: "Categories", icon: "📂", color: "#9b59b6" },
-    { label: "Sections", icon: "📝", color: "#e67e22" },
-    { label: "Push Notifications", icon: "⚙️", color: "#95a5a6" },
-    // { label: "Help & Support", icon: "⚙️", color: "#95a5a6" },
+    { label: "Dashboard", icon: <DashboardIcon size={18} /> },
+    { label: "Courses", icon: <CoursesIcon size={18} /> },
+    { label: "Announcements", icon: <MegaphoneIcon size={18} /> },
+    { label: "Maintenance", icon: <WrenchIcon size={18} /> },
+    { label: "Razorpay Keys", icon: <CreditCardIcon size={18} /> },
+    { label: "2Factor Keys", icon: <KeyShieldIcon size={18} /> },
+    { label: "Notifications", icon: <BellIcon size={18} /> },
+    { label: "Users", icon: <UsersIcon size={18} /> },
+    { label: "Categories", icon: <FolderIcon size={18} /> },
+    { label: "Sections", icon: <LayersIcon size={18} /> },
+    { label: "Push Notifications", icon: <SendIcon size={18} /> },
     {
-  label: "Teacher",
-  icon: "👨‍🏫",
-  color: "#e67e22",
-  subItems: ["All Teachers", "Teacher Attendance", "Leave Status"],
-},
-{
-  label: "Exam",
-  icon: "📝",
-  color: "#e67e22",
-  subItems: ["All Exams", "Exam Attempt", "Exam Purchase", "Exam Questions"],
-},
-{
-  label: "Payment",
-  icon: "💳",
-  color: "#e67e22",
-  subItems: ["Payment History"],
-}, //
-{
-  label: "Banner",
-  icon: "🖼️",
-  color: "#e67e22",
-  subItems: ["Get All Banners"],
-}, // Done
-{
-  label: "LiveClasses",
-  icon: "🎥",
-  color: "#e67e22",
-  subItems: ["Get All Live Classes"],
-},
-
-    { label: "Edit FAQ's", icon: "✏️", color: "#e67e22" },
-    { label: "Privacy Policy", icon: "🔒", color: "#e67e22" },
-    { label: "Contact Information", icon: "🔒", color: "#e67e22" },
-
-    // { label: "Settings", icon: "⚙️", color: "#95a5a6" },
+      label: "Teacher",
+      icon: <GraduationCapIcon size={18} />,
+      subItems: ["All Teachers", "Teacher Attendance", "Leave Status"],
+    },
+    {
+      label: "Exam",
+      icon: <ClipboardListIcon size={18} />,
+      subItems: ["All Exams", "Exam Attempt", "Exam Purchase", "Exam Questions"],
+    },
+    {
+      label: "Payment",
+      icon: <WalletIcon size={18} />,
+      subItems: ["Payment History"],
+    },
+    {
+      label: "Banner",
+      icon: <ImageIcon size={18} />,
+      subItems: ["Get All Banners"],
+    },
+    {
+      label: "LiveClasses",
+      icon: <VideoIcon size={18} />,
+      subItems: ["Get All Live Classes"],
+    },
+    { label: "Edit FAQ's", icon: <HelpCircleIcon size={18} /> },
+    { label: "Privacy Policy", icon: <LockIcon size={18} /> },
+    { label: "Contact Information", icon: <PhoneIcon size={18} /> },
   ];
 
   const handleNavClick = (item) => {
@@ -206,40 +270,33 @@ const AdminLayout = () => {
       default:
         return (
           <div style={styles.dashboard}>
-            <div style={styles.dashHeader}>
-              <div>
-                <h2 style={styles.dashTitle}>Welcome to Admin Dashboard</h2>
-                <p style={styles.dashSub}>Select an option from the sidebar to manage your content</p>
-              </div>
-              <div style={styles.dashDate}>
-                {new Date().toLocaleDateString('en-US', {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric'
-                })}
-              </div>
-            </div>
-
             <AdminDashboard/>
 
             <div style={styles.quickActions}>
               <h3 style={styles.quickTitle}>Quick Actions</h3>
               <div style={styles.quickGrid}>
                 <div style={styles.quickCard} onClick={() => setActive("Courses")}>
-                  <span style={styles.quickIcon}>➕</span>
+                  <span style={styles.quickIcon}>
+                    <PlusSquareIcon size={20} />
+                  </span>
                   <p>Add New Course</p>
                 </div>
                 <div style={styles.quickCard} onClick={() => setActive("Announcements")}>
-                  <span style={styles.quickIcon}>📢</span>
+                  <span style={styles.quickIcon}>
+                    <MegaphoneIcon size={20} />
+                  </span>
                   <p>Announcements</p>
                 </div>
                 <div style={styles.quickCard} onClick={() => setActive("Users")}>
-                  <span style={styles.quickIcon}>👤</span>
+                  <span style={styles.quickIcon}>
+                    <UsersIcon size={20} />
+                  </span>
                   <p>Manage Users</p>
                 </div>
                 <div style={styles.quickCard} onClick={() => setActive("Categories")}>
-                  <span style={styles.quickIcon}>📁</span>
+                  <span style={styles.quickIcon}>
+                    <FolderIcon size={20} />
+                  </span>
                   <p>Add Category</p>
                 </div>
               </div>
@@ -264,7 +321,9 @@ const AdminLayout = () => {
       }}>
         <div style={styles.sbTop}>
           <div style={styles.logo}>
-            <span style={styles.logoEmoji}>🏫</span>
+            <span style={styles.logoEmoji}>
+              <GraduationCapIcon size={22} />
+            </span>
           </div>
           <div>
             <div style={styles.brand}>NAJAH ACADMY</div>
@@ -276,7 +335,7 @@ const AdminLayout = () => {
               style={styles.closeBtn}
               aria-label="Close sidebar"
             >
-              ✕
+              <CloseIcon size={17} />
             </button>
           )}
         </div>
@@ -307,7 +366,7 @@ const AdminLayout = () => {
                         transform: isExpanded ? "rotate(180deg)" : "rotate(0deg)",
                       }}
                     >
-                      ▾
+                      <ChevronDownIcon size={14} />
                     </span>
                   )}
                   {isParentActive && !hasSubItems && (
@@ -351,8 +410,15 @@ const AdminLayout = () => {
               <div style={styles.userName}>Admin</div>
               <div style={styles.userRole}>Super Admin</div>
             </div>
-            <button onClick={handleLogout} style={styles.logoutBtn}>
-              <span style={styles.logoutIcon}>🚪</span>
+            <button
+              onClick={handleLogout}
+              style={styles.logoutBtn}
+              title="Logout"
+              aria-label="Logout"
+            >
+              <span style={styles.logoutIcon}>
+                <LogOutIcon size={17} />
+              </span>
             </button>
           </div>
         </div>
@@ -385,7 +451,6 @@ const AdminLayout = () => {
 
           <div style={styles.topLeft}>
             <span style={styles.topTitle}>{active}</span>
-            <span style={styles.topBadge}>Active</span>
           </div>
 
           <div style={styles.topRight}>
@@ -399,9 +464,13 @@ const AdminLayout = () => {
             </span>
             <div style={styles.topAvatar}>A</div>
           </div>
-           <button onClick={handleLogout} className="px-2  py-2 bg-red-100 rounded text-red-600" >
-              Logout
-            </button>
+          <button
+            onClick={handleLogout}
+            className="px-3 py-1.5 text-sm font-medium bg-white border border-gray-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1.5"
+          >
+            <LogOutIcon size={15} />
+            <span>Logout</span>
+          </button>
         </header>
 
 
@@ -477,7 +546,10 @@ const styles = {
     boxShadow: "0 4px 12px rgba(243, 156, 18, 0.25)",
   },
   logoEmoji: {
-    fontSize: "22px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    color: "#ffffff",
   },
   brand: {
     fontSize: "17px",
@@ -531,8 +603,12 @@ const styles = {
     position: "relative",
   },
   navIcon: {
-    fontSize: "18px",
-    width: "24px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: "20px",
+    height: "20px",
+    flexShrink: 0,
   },
   navLabel: {
     flex: 1,
@@ -550,7 +626,9 @@ const styles = {
     fontWeight: "600",
   },
   chevron: {
-    fontSize: "12px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
     transition: "transform 0.25s ease",
     marginLeft: "4px",
   },
@@ -640,14 +718,18 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    color: "#64748b",
   },
   logoutIcon: {
-    fontSize: "18px",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   // Main
   main: {
     flex: 1,
+    minWidth: 0,
     display: "flex",
     flexDirection: "column",
     background: "#f0f2f5",
@@ -822,9 +904,15 @@ const styles = {
     transition: "all 0.2s ease",
   },
   quickIcon: {
-    fontSize: "24px",
-    display: "block",
-    marginBottom: "6px",
+    width: "38px",
+    height: "38px",
+    borderRadius: "10px",
+    background: "#fef9e7",
+    color: "#e67e22",
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: "8px",
   },
 };
 

@@ -1,4 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  BanIcon,
+  CheckCircleIcon,
+  CoursesIcon,
+  EditIcon,
+  ListChecksIcon,
+  StatCard,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 6;
@@ -141,16 +149,16 @@ export default function Questions() {
       {/* Summary Stats */}
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          <StatCard label="Total" value={summary.total} color="#3498db" icon="📚" />
-          <StatCard label="Active" value={summary.active} color="#2ecc71" icon="🟢" />
-          <StatCard label="Inactive" value={summary.inactive} color="#95a5a6" icon="⚪" />
-          <StatCard label="MCQ" value={summary.mcq} color="#9b59b6" icon="🔘" />
-          <StatCard label="True/False" value={summary.trueFalse} color="#f39c12" icon="✔️" />
+          <StatCard label="Total" value={summary.total} color="#3498db" icon={<CoursesIcon size={18} />} />
+          <StatCard label="Active" value={summary.active} color="#2ecc71" icon={<CheckCircleIcon size={18} />} />
+          <StatCard label="Inactive" value={summary.inactive} color="#95a5a6" icon={<BanIcon size={18} />} />
+          <StatCard label="MCQ" value={summary.mcq} color="#9b59b6" icon={<ListChecksIcon size={18} />} />
+          <StatCard label="True/False" value={summary.trueFalse} color="#f39c12" icon={<CheckCircleIcon size={18} />} />
           <StatCard
             label="Short/Long Answer"
             value={(summary.shortAnswer || 0) + (summary.longAnswer || 0)}
             color="#e67e22"
-            icon="✍️"
+            icon={<EditIcon size={18} />}
           />
         </div>
       )}
@@ -361,19 +369,6 @@ export default function Questions() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
     </div>
   );
 }

@@ -1,4 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  BanIcon,
+  CheckCircleIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  IndianRupeeIcon,
+  StatCard,
+  TagIcon,
+  UploadIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -141,13 +151,13 @@ export default function ExamQuestionsOperations() {
       {/* Summary Stats */}
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
-          <StatCard label="Total" value={summary.total} color="#3498db" icon="📝" />
-          <StatCard label="Active" value={summary.active} color="#2ecc71" icon="🟢" />
-          <StatCard label="Inactive" value={summary.inactive} color="#95a5a6" icon="⚪" />
-          <StatCard label="Published" value={summary.published} color="#9b59b6" icon="📤" />
-          <StatCard label="Unpublished" value={summary.unpublished} color="#e67e22" icon="📥" />
-          <StatCard label="Paid" value={summary.paid} color="#e74c3c" icon="💵" />
-          <StatCard label="Free" value={summary.free} color="#f39c12" icon="🆓" />
+          <StatCard label="Total" value={summary.total} color="#3498db" icon={<ClipboardListIcon size={18} />} />
+          <StatCard label="Active" value={summary.active} color="#2ecc71" icon={<CheckCircleIcon size={18} />} />
+          <StatCard label="Inactive" value={summary.inactive} color="#95a5a6" icon={<BanIcon size={18} />} />
+          <StatCard label="Published" value={summary.published} color="#9b59b6" icon={<UploadIcon size={18} />} />
+          <StatCard label="Unpublished" value={summary.unpublished} color="#e67e22" icon={<ClockIcon size={18} />} />
+          <StatCard label="Paid" value={summary.paid} color="#e74c3c" icon={<IndianRupeeIcon size={18} />} />
+          <StatCard label="Free" value={summary.free} color="#f39c12" icon={<TagIcon size={18} />} />
         </div>
       )}
 
@@ -376,19 +386,6 @@ export default function ExamQuestionsOperations() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
     </div>
   );
 }

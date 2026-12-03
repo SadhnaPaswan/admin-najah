@@ -1,4 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  BanIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CloseIcon,
+  FileTextIcon,
+  GraduationCapIcon,
+  PaperclipIcon,
+  StatCard,
+  XCircleIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -252,11 +263,11 @@ export default function AllTeacher() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <StatCard label="Total" value={stats.total} color="#3498db" icon="👨‍🏫" />
-        <StatCard label="Approved" value={stats.approved} color="#2ecc71" icon="✅" />
-        <StatCard label="Pending" value={stats.pending} color="#f39c12" icon="⏳" />
-        <StatCard label="Rejected" value={stats.rejected} color="#e74c3c" icon="❌" />
-        <StatCard label="Blocked" value={stats.blocked} color="#6b7280" icon="🚫" />
+        <StatCard label="Total" value={stats.total} color="#3498db" icon={<GraduationCapIcon size={18} />} />
+        <StatCard label="Approved" value={stats.approved} color="#2ecc71" icon={<CheckCircleIcon size={18} />} />
+        <StatCard label="Pending" value={stats.pending} color="#f39c12" icon={<ClockIcon size={18} />} />
+        <StatCard label="Rejected" value={stats.rejected} color="#e74c3c" icon={<XCircleIcon size={18} />} />
+        <StatCard label="Blocked" value={stats.blocked} color="#6b7280" icon={<BanIcon size={18} />} />
       </div>
 
       {/* Search + Filter */}
@@ -481,9 +492,10 @@ export default function AllTeacher() {
               </div>
               <button
                 onClick={() => setDocTarget(null)}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"
+                aria-label="Close modal"
               >
-                ✕
+                <CloseIcon size={17} />
               </button>
             </div>
 
@@ -596,8 +608,8 @@ function DocumentCard({ label, url }) {
           />
         </a>
       ) : (
-        <div className="h-32 flex flex-col items-center justify-center gap-2 p-3">
-          <span className="text-3xl">{isPdf ? "📄" : "📎"}</span>
+        <div className="h-32 flex flex-col items-center justify-center gap-2 p-3 text-gray-500">
+          <span>{isPdf ? <FileTextIcon size={26} /> : <PaperclipIcon size={24} />}</span>
           <a
             href={url}
             target="_blank"
@@ -618,17 +630,4 @@ function actionLabel(status) {
   if (s === "rejected") return "Rejection";
   if (s === "blocked") return "Block";
   return "Action";
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
-    </div>
-  );
 }

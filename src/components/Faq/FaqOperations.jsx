@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { AlertCircleIcon, CloseIcon, SearchIcon } from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -217,7 +218,9 @@ export default function FaqOperations() {
           placeholder="Search question or answer..."
           className="w-full border border-gray-300 rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-300"
         />
-        <span className="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
+        <span className="absolute left-3 top-2.5 text-gray-400 flex">
+          <SearchIcon size={15} />
+        </span>
       </div>
 
       {error && (
@@ -340,9 +343,10 @@ export default function FaqOperations() {
               </h2>
               <button
                 onClick={closeFormModal}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100"
+                aria-label="Close modal"
               >
-                ✕
+                <CloseIcon size={17} />
               </button>
             </div>
 
@@ -432,8 +436,8 @@ export default function FaqOperations() {
       {deleteTarget && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl text-center">
-            <div className="w-14 h-14 mx-auto rounded-full bg-red-50 flex items-center justify-center mb-4">
-              <span className="text-red-500 text-2xl">⚠️</span>
+            <div className="w-12 h-12 mx-auto rounded-full bg-red-50 flex items-center justify-center mb-4 text-red-600">
+              <AlertCircleIcon size={22} />
             </div>
             <h2 className="text-lg font-bold text-gray-800 mb-1">Delete FAQ?</h2>
             <p className="text-sm text-gray-500 mb-6">

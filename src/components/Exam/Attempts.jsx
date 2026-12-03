@@ -1,4 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
+import {
+  CheckCircleIcon,
+  ClipboardListIcon,
+  ClockIcon,
+  StatCard,
+  UploadIcon,
+  XCircleIcon,
+} from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 const ITEMS_PER_PAGE = 8;
@@ -143,11 +151,11 @@ export default function ExamAttemptOperations() {
       {/* Statistics */}
       {statistics && (
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          <StatCard label="Total Attempts" value={statistics.totalAttempts} color="#3498db" icon="📊" />
-          <StatCard label="Started" value={statistics.started} color="#f39c12" icon="⏳" />
-          <StatCard label="Submitted" value={statistics.submitted} color="#2ecc71" icon="📤" />
-          <StatCard label="Passed" value={statistics.passed} color="#27ae60" icon="✅" />
-          <StatCard label="Failed" value={statistics.failed} color="#e74c3c" icon="❌" />
+          <StatCard label="Total Attempts" value={statistics.totalAttempts} color="#3498db" icon={<ClipboardListIcon size={18} />} />
+          <StatCard label="Started" value={statistics.started} color="#f39c12" icon={<ClockIcon size={18} />} />
+          <StatCard label="Submitted" value={statistics.submitted} color="#2ecc71" icon={<UploadIcon size={18} />} />
+          <StatCard label="Passed" value={statistics.passed} color="#27ae60" icon={<CheckCircleIcon size={18} />} />
+          <StatCard label="Failed" value={statistics.failed} color="#e74c3c" icon={<XCircleIcon size={18} />} />
         </div>
       )}
 
@@ -318,19 +326,6 @@ export default function ExamAttemptOperations() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-function StatCard({ label, value, color, icon }) {
-  return (
-    <div
-      className="bg-white border border-gray-200 rounded-xl p-4 text-center"
-      style={{ borderTop: `4px solid ${color}` }}
-    >
-      <span className="text-2xl block mb-1">{icon}</span>
-      <h3 className="text-2xl font-bold text-gray-800">{value}</h3>
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
     </div>
   );
 }

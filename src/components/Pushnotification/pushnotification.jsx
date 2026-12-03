@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { BellIcon, GraduationCapIcon, UsersIcon } from "../icons/AdminIcons";
 
 const API_BASE = "https://server.najahacademy.in";
 
@@ -338,10 +339,11 @@ export default function NotificationsOperations() {
                                 className={`border rounded-xl p-4 text-left transition ${receiverType === "teacher"
                                         ? "border-orange-500 bg-orange-50"
                                         : "border-gray-300 hover:bg-gray-50"
-                                    } `}
+                                    }`}
                             >
-                                <div className="font-semibold text-gray-800">
-                                    👨‍🏫 Teacher
+                                <div className="font-semibold text-gray-800 flex items-center gap-2">
+                                    <GraduationCapIcon size={17} />
+                                    <span>Teacher</span>
                                 </div>
 
                                 <div className="text-xs text-gray-500 mt-1">
@@ -354,13 +356,14 @@ export default function NotificationsOperations() {
                                 onClick={() =>
                                     handleReceiverTypeChange("student")
                                 }
-                                className={`border rounded - xl p - 4 text-left transition${receiverType === "student"
+                                className={`border rounded-xl p-4 text-left transition ${receiverType === "student"
                                         ? "border-orange-500 bg-orange-50"
                                         : "border-gray-300 hover:bg-gray-50"
-                                    } `}
+                                    }`}
                             >
-                                <div className="font-semibold text-gray-800">
-                                    🎓 Student
+                                <div className="font-semibold text-gray-800 flex items-center gap-2">
+                                    <UsersIcon size={17} />
+                                    <span>Student</span>
                                 </div>
 
                                 <div className="text-xs text-gray-500 mt-1">
@@ -600,11 +603,14 @@ export default function NotificationsOperations() {
                     <button
                         type="submit"
                         disabled={isSending}
-                        className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed"
+                        className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-xl transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
-                        {isSending
-                            ? "Sending Notification..."
-                            : "🔔 Send Push Notification"}
+                        <BellIcon size={16} />
+                        <span>
+                            {isSending
+                                ? "Sending Notification..."
+                                : "Send Push Notification"}
+                        </span>
                     </button>
 
                 </form>
